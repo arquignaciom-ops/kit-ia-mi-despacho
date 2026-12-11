@@ -160,9 +160,12 @@ async function withFallback(kind, opts, claudeCall) {
  * @param {number} [opts.maxTokens=32000]
  * @param {(p:{chars:number})=>void} [opts.onProgress]
  * @param {string[]} [opts.geminiModels]  Fallback model order if Claude is unavailable (see gemini-text.js).
+ * @param {boolean} [opts.gemini=true]   false = Claude only, never fall back to Gemini.
  */
-export async function generateJSON({ system, prompt, schema, effort = 'medium', maxTokens = 32000, onProgress, geminiModels }) {
-  return withFallback('json', { system, prompt, schema, maxTokens, models: geminiModels }, () => claudeJSON({ system, prompt, schema, effort, maxTokens, onProgress }));
+export async function generateJSON({ system, prompt, schema, effort = 'medium', maxTokens = 32000, onProgress, geminiModels, gemini = true }) {
+  const call = () => claudeJSON({ system, prompt, schema, effort, maxTokens, onProgress });
+  if (!gemini) return call();
+  return withFallback('json', { system, prompt, schema, maxTokens, models: geminiModels }, call);
 }
 
 async function claudeJSON({ system, prompt, schema, effort, maxTokens, onProgress }) {

@@ -52,7 +52,7 @@
 2. En `demo/index.html`, descomentar el bloque **«HUECO PARA LA HERRAMIENTA 06»** dentro de `TOOLS`
    y ajustar `title`, `url`, `desc` y `hook`.
 3. El ícono `'06'` ya existe en `shared/js/icons.js`.
-4. Si la herramienta usa Gemini, abrir Ajustes con `openSettings({ gemini: true })` (como 02 y 04).
+4. Si la herramienta usa Gemini, abrir Ajustes con `openSettings({ gemini: true })` (como 04; el Visualizador 02 usa solo Claude).
 
 ## Comandos del kit
 Skills del proyecto en `.claude/skills/`; se escriben en el chat de Claude Code:

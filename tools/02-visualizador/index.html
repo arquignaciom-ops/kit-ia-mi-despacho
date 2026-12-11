@@ -40,7 +40,9 @@
   #render-out.iso { place-items: stretch; align-content: stretch; }
   .iso-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 100%; height: 100%; background: var(--line); }
   .iso-cell { position: relative; background: var(--navy); display: grid; place-items: center; min-height: 180px; overflow: hidden; }
-  .iso-cell img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+  .iso-cell svg { width: 100%; height: 100%; display: block; cursor: zoom-in; animation: reveal .45s cubic-bezier(.2, .7, .2, 1) both; }
+  .iso-cell.wide { grid-column: 1 / -1; }
+  .iso-cell.wide svg { max-height: 380px; }
   .iso-cell .tag { position: absolute; top: 8px; left: 8px; font-family: var(--mono); font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #3b2a14; background: rgba(238, 226, 203, .92); border-radius: 4px; padding: 3px 7px; }
   .iso-cell .dl { position: absolute; bottom: 8px; right: 8px; padding: 4px 9px; font-size: .74rem; }
   .iso-cell .wait { font-family: var(--mono); font-size: .76rem; color: var(--text-dim); text-align: center; padding: 10px; }
@@ -108,9 +110,9 @@
     </section>
 
     <section class="card pane" aria-labelledby="h-render">
-      <div class="pane-head"><span class="eyebrow">Gemini</span><h2 id="h-render">Render isométrico · 4 vistas</h2></div>
+      <div class="pane-head"><span class="eyebrow">Claude</span><h2 id="h-render">Isométricos · 5 vistas</h2></div>
       <div class="pane-body" aria-live="polite">
-        <div id="render-out"><div class="placeholder"><div class="big">ISOMÉTRICOS</div>El mismo proyecto visto desde el norte, este, sur y oeste, en ocres y arenas, con terreno, vegetación, figuras a escala y sombras.</div></div>
+        <div id="render-out"><div class="placeholder"><div class="big">ISOMÉTRICOS</div>El mismo proyecto visto desde el norte, este, sur, oeste y desde arriba, en ocres y arenas, con terreno, vegetación, figuras a escala y sombras.</div></div>
       </div>
       <div class="pane-foot" id="render-foot"></div>
     </section>
@@ -121,11 +123,11 @@
 
 <script type="module">
 import { generateJSON, hasClaudeKey } from '../../shared/js/claude-client.js';
-import { generateImage, hasGeminiKey } from '../../shared/js/gemini-client.js';
 import { appHeader, openSettings, escapeHtml, downloadBlob, slug, toast } from '../../shared/js/ui-components.js';
-import { SCHEMA, SYSTEM, DISCLAIMER, buildPrompt, buildIsoPrompt, VISTAS_ISO, PALETA_ISO, EJEMPLOS_TEXTO, PRESETS, m2Objetivo } from './prompt.js';
+import { SCHEMA, SYSTEM, DISCLAIMER, buildPrompt, PRESETS, m2Objetivo } from './prompt.js';
 import { presetPicker } from '../../shared/js/presets.js';
 import { dibujarPlano } from './plan-svg.js';
+import { dibujarIsometricos, PALETA } from './iso-svg.js';
 
 const $ = (s) => document.querySelector(s);
 const BACKUP_KEY = 'igb-aec.viz_respaldo';
@@ -134,10 +136,7 @@ appHeader($('#header'), {
   num: '02', title: 'Visualizador',
   extra: `<label class="switch" title="Usa ejemplos pre-generados sin llamar a las APIs (tecla B)"><input type="checkbox" id="backup"><span class="track"></span>Modo respaldo</label>`,
 });
-// The shared header opens settings without the Gemini field; this tool needs both keys.
-const settingsBtn = document.querySelector('[data-action=settings]');
-settingsBtn.replaceWith(settingsBtn.cloneNode(true));
-document.querySelector('[data-action=settings]').addEventListener('click', () => openSettings({ gemini: true }));
+// Claude only: the shared header's settings (Anthropic key) are all this tool needs.
 $('#disclaimer').textContent = DISCLAIMER;
 
 // ---------- backup examples (loaded lazily so the page paints fast) ----------
@@ -199,7 +198,7 @@ function working(el, steps) {
   return { stop: () => clearInterval(id), elapsed: () => (performance.now() - t0) / 1000 };
 }
 
-let lastPlan = null, lastRender = null;
+let lastPlan = null;
 
 function showPlan(plano, { seconds, source }) {
   const d = dibujarPlano(plano);
@@ -217,87 +216,44 @@ function showPlan(plano, { seconds, source }) {
   if (d.avisos.length) console.warn('[visualizador] avisos de geometría', d.avisos);
 }
 
-/** Backup mode: the pre-generated examples only have a facade render. */
-function showRender(img, { seconds }) {
-  const url = `data:${img.mimeType};base64,${img.base64}`;
-  lastRender = img;
-  $('#render-out').classList.remove('iso');
-  $('#render-out').innerHTML = `<img alt="Render conceptual de la fachada" src="${url}">`;
-  $('#render-foot').innerHTML = `
-    <div class="summary">Modo respaldo: render de fachada precargado (los isométricos se generan en vivo con Gemini) · ${seconds.toFixed(0)} s <span class="srcmark" title="Ejemplo precargado">○</span></div>
-    <button class="btn btn-sm" type="button" id="dl-img">Descargar imagen</button>`;
-  $('#dl-img').onclick = async () => {
-    const blob = await (await fetch(url)).blob();
-    downloadBlob(blob, `fachada.${img.mimeType.includes('png') ? 'png' : 'jpg'}`);
-  };
-}
+// ---------- isometric views (drawn from Claude's plan, no image API) ----------
+let lastIso = [];
+const svgBlob = (svg) => new Blob([svg], { type: 'image/svg+xml' });
 
-// ---------- isometric views ----------
-const isoImgs = {};
-const ext = (img) => (img.mimeType.includes('png') ? 'png' : 'jpg');
-const toBlob = (img) => fetch(`data:${img.mimeType};base64,${img.base64}`).then((r) => r.blob());
-
-function isoGrid() {
-  for (const k of Object.keys(isoImgs)) delete isoImgs[k];
+function showIso(plano, seconds) {
+  let vistas;
+  try { vistas = dibujarIsometricos(plano); }
+  catch (err) {
+    console.error('[visualizador] isométricos', err);
+    $('#render-out').innerHTML = '<div class="placeholder">No se pudieron dibujar los isométricos de esta planta.</div>';
+    return;
+  }
+  lastIso = vistas;
   const out = $('#render-out');
   out.classList.add('iso');
-  out.innerHTML = `<div class="iso-grid">${VISTAS_ISO.map((v) => `
-    <div class="iso-cell" id="iso-${v.id}"><span class="tag">${v.nombre}</span><div class="wait">En espera…</div></div>`).join('')}</div>`;
-}
-
-function isoCell(vista, state, img) {
-  const cell = $(`#iso-${vista.id}`);
-  if (!cell) return;
-  const tag = `<span class="tag">${vista.nombre}</span>`;
-  if (state === 'working') { cell.innerHTML = `${tag}<div class="wait"><span class="scan sm" aria-hidden="true"></span><br>Generando vista ${vista.nombre.toLowerCase()}…</div>`; return; }
-  if (state === 'error') { cell.innerHTML = `${tag}<div class="err">No se pudo generar esta vista.<br>Intenta de nuevo.</div>`; return; }
-  isoImgs[vista.id] = img;
-  cell.innerHTML = `${tag}<img alt="Isométrico desde el ${vista.nombre.toLowerCase()}" src="data:${img.mimeType};base64,${img.base64}">
-    <button class="btn btn-sm dl" type="button" title="Descargar esta vista">↓</button>`;
-  cell.querySelector('img').onclick = async () => window.open(URL.createObjectURL(await toBlob(img)), '_blank');
-  cell.querySelector('.dl').onclick = async () => downloadBlob(await toBlob(img), `isometrico-${vista.id}.${ext(img)}`);
-}
-
-function isoFoot(seconds) {
-  const n = Object.keys(isoImgs).length;
-  const sw = PALETA_ISO.map((c) => `<i style="background:${c.hex}" title="${c.nombre} ${c.hex}"></i>`).join('');
+  out.innerHTML = `<div class="iso-grid">${vistas.map((v, i) => `
+    <div class="iso-cell${i === vistas.length - 1 && vistas.length % 2 ? ' wide' : ''}" data-id="${v.id}">${v.svg}
+      <button class="btn btn-sm dl" type="button" title="Descargar esta vista">↓</button></div>`).join('')}</div>`;
+  out.querySelectorAll('.iso-cell').forEach((cell) => {
+    const v = vistas.find((x) => x.id === cell.dataset.id);
+    const file = `isometrico-${v.id}-${slug(plano.titulo || 'proyecto')}.svg`;
+    cell.querySelector('svg').onclick = () => window.open(URL.createObjectURL(svgBlob(v.svg)), '_blank');
+    cell.querySelector('.dl').onclick = () => downloadBlob(svgBlob(v.svg), file);
+  });
+  const sw = PALETA.map((c) => `<i style="background:${c.hex}" title="${c.nombre} ${c.hex}"></i>`).join('');
   $('#render-foot').innerHTML = `
-    <div class="summary">${n} de 4 vistas isométricas · ocres y arenas <span class="swatches">${sw}</span> · ${seconds.toFixed(0)} s <span class="srcmark" title="Generado en vivo">●</span></div>
-    ${n ? '<button class="btn btn-sm" type="button" id="dl-iso">Descargar las vistas</button>' : ''}`;
-  const btn = $('#dl-iso');
-  if (btn) btn.onclick = async () => {
-    for (const v of VISTAS_ISO) {
-      const img = isoImgs[v.id];
-      if (!img) continue;
-      downloadBlob(await toBlob(img), `isometrico-${v.id}.${ext(img)}`);
+    <div class="summary">${vistas.length} vistas: norte, este, sur, oeste y aérea · ocres y arenas <span class="swatches">${sw}</span> · ${seconds.toFixed(0)} s</div>
+    <button class="btn btn-sm" type="button" id="dl-iso">Descargar las vistas</button>`;
+  $('#dl-iso').onclick = async () => {
+    for (const v of lastIso) {
+      downloadBlob(svgBlob(v.svg), `isometrico-${v.id}-${slug(plano.titulo || 'proyecto')}.svg`);
       await sleep(350); // browsers drop rapid consecutive downloads
     }
   };
 }
 
-/** North first; its image is the reference that keeps the other three views consistent. */
-async function generarIsometricos(text, plano) {
-  const [primera, ...resto] = VISTAS_ISO;
-  isoGrid();
-  isoCell(primera, 'working');
-  const ref = await generateImage({ prompt: buildIsoPrompt(text, plano, primera), aspectRatio: '4:3' });
-  isoCell(primera, 'ok', ref);
-  resto.forEach((v) => isoCell(v, 'working'));
-  const results = await Promise.allSettled(resto.map(async (v) => {
-    try {
-      const img = await generateImage({ prompt: buildIsoPrompt(text, plano, v, true), images: [ref], aspectRatio: '4:3' });
-      isoCell(v, 'ok', img);
-    } catch (err) {
-      console.error(`[visualizador] isométrico ${v.id}`, err);
-      isoCell(v, 'error');
-      throw err;
-    }
-  }));
-  return results.filter((r) => r.status === 'fulfilled').length + 1;
-}
-
 const PLAN_STEPS = [[0, 'Leyendo el programa arquitectónico…'], [4, 'Distribuyendo espacios en el terreno…'], [12, 'Resolviendo circulaciones y accesos…'], [22, 'Acotando y rotulando la planta…']];
-const RENDER_STEPS = [[0, 'Esperando la planta…'], [10, 'Preparando volumetría…'], [20, 'Paleta ocre y arena…']];
+const RENDER_STEPS = [[0, 'Esperando el diseño de Claude…'], [10, 'Levantando volúmenes…'], [20, 'Paleta ocre y arena…']];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- main ----------
@@ -309,54 +265,44 @@ $('#form').addEventListener('submit', async (ev) => {
   if (!text) { $('#desc').focus(); return; }
 
   const useBackup = backup.checked;
-  if (!useBackup && (!hasClaudeKey() || !hasGeminiKey())) {
-    const saved = await openSettings({ gemini: true });
-    if (!saved && !hasClaudeKey() && !hasGeminiKey()) return;
+  if (!useBackup && !hasClaudeKey()) {
+    const saved = await openSettings();
+    if (!saved && !hasClaudeKey()) return;
   }
 
   running = true;
   const btn = $('#btn-go');
   btn.disabled = true;
   $('#plan-foot').innerHTML = ''; $('#render-foot').innerHTML = '';
+  $('#render-out').classList.remove('iso');
   const wp = working($('#plan-out'), PLAN_STEPS);
   const wr = working($('#render-out'), RENDER_STEPS);
 
-  const planTask = (async () => {
+  try {
+    let plano = null, source = 'api';
     if (!useBackup && hasClaudeKey()) {
       try {
-        const { data } = await generateJSON({ system: SYSTEM, prompt: buildPrompt(text), schema: SCHEMA, effort: 'low', maxTokens: 32000, geminiModels: ['gemini-3.5-flash', 'gemini-3.1-pro-preview'] });
+        // Claude only (no Gemini fallback): plan + volumetría in one call.
+        const { data } = await generateJSON({ system: SYSTEM, prompt: buildPrompt(text), schema: SCHEMA, effort: 'low', maxTokens: 32000, gemini: false });
         if (!data?.niveles?.some((n) => n.espacios?.length)) throw new Error('plano vacío');
-        wp.stop(); showPlan(data, { seconds: wp.elapsed(), source: 'api' });
-        return data;
-      } catch (err) { console.error('[visualizador] plano → respaldo', err); }
-    }
-    const ej = await closest(text);
-    await sleep(Math.max(0, 7000 + Math.random() * 5000 - wp.elapsed() * 1000));
-    wp.stop(); showPlan(ej.plano, { seconds: wp.elapsed(), source: 'respaldo' });
-    return null; // a backup plan belongs to another example: don't feed it to the renders
-  })();
-
-  const renderTask = (async () => {
-    if (!useBackup && hasGeminiKey()) {
-      // The isometrics follow the live plan's geometry (lot, levels, spaces) when there is one.
-      const plano = await planTask.catch(() => null);
-      wr.stop();
-      try {
-        await generarIsometricos(text, plano);
-        isoFoot(wr.elapsed()); // elapsed() keeps counting after stop(): total time incl. the plan
-        return;
+        plano = data;
       } catch (err) {
-        console.error('[visualizador] isométricos → respaldo', err);
-        toast('No se pudieron generar los isométricos. Se muestra el render precargado.');
+        console.error('[visualizador] Claude → respaldo', err);
+        toast(`${err?.message || 'Claude no respondió'} Se muestra un ejemplo precargado.`);
       }
     }
-    const ej = await closest(text);
-    await sleep(Math.max(0, 5000 + Math.random() * 4000 - wr.elapsed() * 1000));
-    wr.stop(); showRender(ej.render, { seconds: wr.elapsed(), source: 'respaldo' });
-  })();
-
-  try { await Promise.allSettled([planTask, renderTask]); }
-  finally { running = false; btn.disabled = false; }
+    if (!plano) {
+      source = 'respaldo';
+      plano = (await closest(text)).plano;
+      await sleep(Math.max(0, 6000 + Math.random() * 4000 - wp.elapsed() * 1000));
+    }
+    wp.stop(); wr.stop();
+    showPlan(plano, { seconds: wp.elapsed(), source });
+    showIso(plano, wr.elapsed());
+  } finally {
+    wp.stop(); wr.stop();
+    running = false; btn.disabled = false;
+  }
 });
 </script>
 </body>

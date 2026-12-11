@@ -9,7 +9,7 @@ Esta plantilla es tu punto de partida: haz **Use this template** en GitHub, crea
 | # | Herramienta | Carpeta |
 |---|---|---|
 | 01 | Presupuestador paramétrico | `tools/01-presupuestador` |
-| 02 | Visualizador: planta + 4 isométricos (N, E, S, O) | `tools/02-visualizador` |
+| 02 | Visualizador: planta + 5 vistas isométricas (N, E, S, O, aérea), solo con Claude | `tools/02-visualizador` |
 | 03 | Generador de propuestas comerciales | `tools/03-propuestas` |
 | 04 | Contenido de autoridad | `tools/04-contenido` |
 | 05 | Factibilidad del predio (COS/CUS) | `tools/05-factibilidad` |
@@ -55,7 +55,7 @@ Se pegan **solo** en **⚙ Ajustes** dentro de la herramienta y se guardan en el
 `localStorage` de tu navegador. Nunca las escribas en archivos del repo.
 
 - **Anthropic (Claude):** campo disponible en Ajustes de todas las herramientas.
-- **Google Gemini:** el campo aparece **solo en Ajustes de las herramientas 02 (Visualizador) y 04 (Contenido)**, que son las que generan imágenes.
+- **Google Gemini:** el campo aparece **solo en Ajustes de la herramienta 04 (Contenido)**, que es la que genera imágenes. El Visualizador (02) usa solo Claude.
 
 El `.gitignore` excluye `.env`, `*.pem` y `node_modules/` por si acaso.
 

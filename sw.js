@@ -8,7 +8,7 @@
 //
 // When you change the list below, bump VERSION so browsers drop the old copy.
 
-const VERSION = 'kit-ia-v1';
+const VERSION = 'kit-ia-v2';
 const FONTS = 'kit-ia-fonts';
 
 const PRECACHE = [
@@ -25,7 +25,7 @@ const PRECACHE = [
   'data/costos_m2_queretaro.json', 'data/fianzas_retenciones.json', 'data/nom_001_sede_2012.json',
   'data/normativa_estructural_qro.json', 'data/precios_materiales_2026.json', 'data/uma_salarios.json',
   'tools/01-presupuestador/', 'tools/01-presupuestador/prompt.js',
-  'tools/02-visualizador/', 'tools/02-visualizador/prompt.js', 'tools/02-visualizador/plan-svg.js',
+  'tools/02-visualizador/', 'tools/02-visualizador/prompt.js', 'tools/02-visualizador/plan-svg.js', 'tools/02-visualizador/iso-svg.js',
   'tools/03-propuestas/', 'tools/03-propuestas/prompt.js',
   'tools/04-contenido/', 'tools/04-contenido/prompt.js',
   'tools/05-factibilidad/',
