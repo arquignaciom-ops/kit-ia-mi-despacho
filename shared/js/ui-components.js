@@ -53,11 +53,11 @@ export function appHeader(mount, { num, title, settings = true, extra = '' }) {
   mount.innerHTML = `
     <header class="app-header">
       <div class="container">
-        <a class="brand" href="${DEMO_URL}" title="Volver a las herramientas">IGB<span class="sep">·</span>AEC</a>
+        <a class="brand" href="${DEMO_URL}" title="Volver a las herramientas">Arq<span class="sep">·</span>Ignacio Mondragón R.</a>
         <span class="tool-title">${num ? `<span class="tool-num">${escapeHtml(num)}</span>` : ''}${escapeHtml(title)}</span>
         <span class="spacer"></span>
         ${extra}
-        ${settings ? `<button class="btn btn-ghost btn-sm" data-action="settings" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#e6c169" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg> Ajustes</button>` : ''}
+        ${settings ? `<button class="btn btn-ghost btn-sm" data-action="settings" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#c3c3c3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg> Ajustes</button>` : ''}
         <a class="back" href="${DEMO_URL}">← Herramientas</a>
       </div>
     </header>`;
@@ -89,7 +89,7 @@ export function openSettings({ gemini = false } = {}) {
             <input id="k-gemini" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" value="${escapeHtml(getKey(KEYS.gemini))}">
             <span class="hint">El proyecto de Google Cloud debe tener facturación activa para generar imágenes.</span>
           </div>` : ''}
-          <p class="dim" style="font-size:.8rem;margin:0">Las claves nunca se envían a servidores de IGB: van directo a Anthropic / Google.</p>
+          <p class="dim" style="font-size:.8rem;margin:0">Las claves no se envían a ningún otro servidor: van directo a Anthropic / Google.</p>
         </div>
         <div class="modal-foot">
           <button class="btn btn-ghost" value="clear" type="submit">Borrar claves</button>

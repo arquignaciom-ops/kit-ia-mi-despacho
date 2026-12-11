@@ -8,9 +8,9 @@ const M = { left: 78, top: 96, right: 28, bottom: 56 };
 const GAP = 60;          // between levels
 
 const FILL = { // blueprint tints on navy
-  estancia: '#16305f', comedor: '#16305f', cocina: '#132c58', recamara: '#142e5c', bano: '#112a52',
-  cochera: '#0f2148', patio: '#103329', jardin: '#113a2a', circulacion: '#0e2047', escalera: '#13284f',
-  servicio: '#0f2148', estudio: '#152d59', local: '#16305f', otro: '#12264f',
+  estancia: '#2e2e2e', comedor: '#2e2e2e', cocina: '#2a2a2a', recamara: '#2c2c2c', bano: '#282828',
+  cochera: '#202020', patio: '#103329', jardin: '#113a2a', circulacion: '#1f1f1f', escalera: '#262626',
+  servicio: '#202020', estudio: '#2b2b2b', local: '#2e2e2e', otro: '#252525',
 };
 const OPEN = new Set(['patio', 'jardin']);
 
@@ -194,22 +194,22 @@ export function dibujarPlano(plano0) {
   v.plano.niveles.forEach((nv, i) => { body += nivelSVG(nv, F, D, i * (panelW + GAP) + M.left, M.top, v.areas[i], i === 0); });
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Archivo, 'Helvetica Neue', Arial, sans-serif" role="img" aria-label="${esc(v.plano.titulo || 'Planta arquitectónica')}">
 <style>
-.street{fill:#081430}.street-t{font-size:11px;letter-spacing:.3em;fill:#9fb2d4;font-weight:700;font-family:'Space Mono',Menlo,monospace}
-.lot{fill:#0b1a3d;stroke:rgba(230,193,105,.55);stroke-width:1.2;stroke-dasharray:8 5}
+.street{fill:#131313}.street-t{font-size:11px;letter-spacing:.3em;fill:#b0b0b0;font-weight:700;font-family:'Space Mono',Menlo,monospace}
+.lot{fill:#191919;stroke:rgba(195,195,195,.55);stroke-width:1.2;stroke-dasharray:8 5}
 .room{stroke:none}.room.open{stroke:#4fd08a;stroke-width:1;stroke-dasharray:4 3}
-.wall{fill:none;stroke:#eef2f8;stroke-width:${WALL};stroke-linejoin:miter}
-.step{stroke:#9fb2d4;stroke-width:1}
-.gap{stroke:#0b1a3d;stroke-width:${WALL + 2};stroke-linecap:butt}
-.win{stroke:#e6c169;stroke-width:1.6}.win.thin{stroke-width:1}
-.door{stroke:#eef2f8;stroke-width:2}.swing{fill:none;stroke:#9fb2d4;stroke-width:.9;stroke-dasharray:3 2}
-.door.main,.swing.main{stroke:#f7dc93}.door.main{stroke-width:3}
-.acc{font-size:9.5px;font-weight:700;fill:#e6c169;letter-spacing:.06em}
-.rname{fill:#ffffff;font-weight:700}.rdim{fill:#9fb2d4;font-size:9.5px;font-family:'Space Mono',Menlo,monospace}
-.dimln{stroke:rgba(230,193,105,.6);stroke-width:.9}.dimln.outer{stroke:#e6c169;stroke-width:1.1}.tick{stroke:#e6c169;stroke-width:1.2}
-.dim{font-size:10px;fill:#eef2f8;font-family:'Space Mono',Menlo,monospace}
-.lvl{font-size:13px;font-weight:700;fill:#e6c169;letter-spacing:.08em;font-family:'Space Mono',Menlo,monospace}.lvl-a{font-size:11px;fill:#9fb2d4}
+.wall{fill:none;stroke:#f2f2f2;stroke-width:${WALL};stroke-linejoin:miter}
+.step{stroke:#b0b0b0;stroke-width:1}
+.gap{stroke:#191919;stroke-width:${WALL + 2};stroke-linecap:butt}
+.win{stroke:#c3c3c3;stroke-width:1.6}.win.thin{stroke-width:1}
+.door{stroke:#f2f2f2;stroke-width:2}.swing{fill:none;stroke:#b0b0b0;stroke-width:.9;stroke-dasharray:3 2}
+.door.main,.swing.main{stroke:#dcdcdc}.door.main{stroke-width:3}
+.acc{font-size:9.5px;font-weight:700;fill:#c3c3c3;letter-spacing:.06em}
+.rname{fill:#ffffff;font-weight:700}.rdim{fill:#b0b0b0;font-size:9.5px;font-family:'Space Mono',Menlo,monospace}
+.dimln{stroke:rgba(195,195,195,.6);stroke-width:.9}.dimln.outer{stroke:#c3c3c3;stroke-width:1.1}.tick{stroke:#c3c3c3;stroke-width:1.2}
+.dim{font-size:10px;fill:#f2f2f2;font-family:'Space Mono',Menlo,monospace}
+.lvl{font-size:13px;font-weight:700;fill:#c3c3c3;letter-spacing:.08em;font-family:'Space Mono',Menlo,monospace}.lvl-a{font-size:11px;fill:#b0b0b0}
 </style>
-<rect width="100%" height="100%" fill="#0a1836"/>
+<rect width="100%" height="100%" fill="#171717"/>
 ${body}
 </svg>`;
   return { svg, avisos: v.avisos, areas: v.areas, areaTotal: v.areaTotal, terreno: v.plano.terreno };

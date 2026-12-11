@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contenido de autoridad · IGB AEC Suite</title>
+<title>Contenido de autoridad · Arq Ignacio Mondragón R.</title>
 <link rel="icon" href="../../shared/img/logo_igb.png">
 <link rel="stylesheet" href="../../shared/css/aec-theme.css">
 <style>
   .layout-sidebar > * { min-width: 0; }
-  .hook { display: flex; gap: 14px; align-items: center; background: linear-gradient(90deg, rgba(230,193,105,.14), rgba(230,193,105,.03)); color: var(--paper); border: 1px solid var(--line-strong); border-left: 3px solid var(--gold); border-radius: var(--radius-lg); padding: 14px 18px; }
+  .hook { display: flex; gap: 14px; align-items: center; background: linear-gradient(90deg, rgba(195,195,195,.14), rgba(195,195,195,.03)); color: var(--paper); border: 1px solid var(--line-strong); border-left: 3px solid var(--gold); border-radius: var(--radius-lg); padding: 14px 18px; }
   .hook strong { font-family: var(--display); font-weight: 600; color: var(--gold-bright); }
   .hook strong { font-size: 1.05rem; }
   .hook span { opacity: .9; font-size: .92rem; }
@@ -72,7 +72,7 @@
         <span style="font-size:.85rem;font-weight:550;color:var(--heading)">Foto de la obra</span>
         <label class="drop" id="drop" tabindex="0">
           <input type="file" id="foto" accept="image/*">
-          <span id="drop-empty"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#e6c169" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.3l1.4-2h7.6l1.4 2h2.3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg><br><strong>Sube 1 foto</strong><br>o arrástrala aquí</span>
+          <span id="drop-empty"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#c3c3c3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.3l1.4-2h7.6l1.4 2h2.3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg><br><strong>Sube 1 foto</strong><br>o arrástrala aquí</span>
           <img id="drop-img" alt="Foto de la obra" hidden>
         </label>
         <span class="hint" id="foto-hint">Se usa como referencia para los renders.</span>
@@ -87,7 +87,7 @@
     <!-- ================= RESULT ================= -->
     <section id="result-area" aria-live="polite">
       <div class="empty" id="empty">
-        <div class="big"><svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="#e6c169" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.25" y="2.75" width="14" height="13.5" rx="1.5"/><path d="M4.25 6.5v12.25a1.5 1.5 0 0 0 1.5 1.5H17"/><path d="M7.25 12.75l3.75-3.5 3 2.75 2.25-1.75 5 4"/><circle cx="16.75" cy="6.75" r="1.1"/></svg></div>
+        <div class="big"><svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="#c3c3c3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.25" y="2.75" width="14" height="13.5" rx="1.5"/><path d="M4.25 6.5v12.25a1.5 1.5 0 0 0 1.5 1.5H17"/><path d="M7.25 12.75l3.75-3.5 3 2.75 2.25-1.75 5 4"/><circle cx="16.75" cy="6.75" r="1.1"/></svg></div>
         <p style="margin:0">Describe una obra terminada y sube una foto. En menos de un minuto tienes el post de LinkedIn, el carrusel de Instagram, la descripción de portafolio y 3 renders.</p>
       </div>
       <div id="result" hidden></div>
@@ -107,7 +107,7 @@ import { appHeader, openSettings, toast, banner, busy, escapeHtml, slug, downloa
 const $ = (sel) => document.querySelector(sel);
 appHeader($('#header'), {
   num: '04', title: 'Contenido de autoridad', settings: false,
-  extra: '<button class="btn btn-ghost btn-sm" id="btn-settings" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#e6c169" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg> Ajustes</button>',
+  extra: '<button class="btn btn-ghost btn-sm" id="btn-settings" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#c3c3c3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg> Ajustes</button>',
 });
 $('#btn-settings').addEventListener('click', () => openSettings({ gemini: true }));
 $('#form-disclaimer').textContent = DISCLAIMER;
@@ -398,7 +398,7 @@ async function copyText(text) {
 
 // ---------- carousel slides (canvas, 1080×1080) ----------
 
-const INK = '#0a1836', ACCENT = '#0f2350', WASH = '#f4efe3'; // IGB navy / warm paper
+const INK = '#171717', ACCENT = '#222222', WASH = '#efefef'; // IGB navy / warm paper
 const FONT = 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
 
 function wrap(ctx, text, maxW) {

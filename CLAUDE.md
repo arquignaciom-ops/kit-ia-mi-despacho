@@ -7,6 +7,11 @@
 - Después de cada cambio, pide al usuario que lo revise en el navegador recargando sin caché:
   **Ctrl + F5** (Windows) o **Comando + Mayús + R** (Mac).
 
+## Mi despacho
+- **Nombre:** Arq Ignacio Mondragón R.
+- **Colores de marca:** grises neutros; acento plata `#c3c3c3`, fondos carbón `#171717` / `#222222`
+- Usa estos datos como predeterminados al redactar textos (propuestas, contenido, ejemplos).
+
 ## Qué es este proyecto
 - Sitio **estático**: HTML, CSS y JavaScript con módulos ES. **Sin backend, sin build, sin npm install.**
 - Estructura: `index.html` (portada que lleva a `demo/`), `demo/index.html` (launcher con las tarjetas),

@@ -1,6 +1,6 @@
 // IGB AEC Suite — line icons, one per tool. Same stroke for all: gold, 1.5px, round caps.
 
-const svg = (body, label) => `<svg viewBox="0 0 24 24" fill="none" stroke="#e6c169" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${label}">${body}</svg>`;
+const svg = (body, label) => `<svg viewBox="0 0 24 24" fill="none" stroke="#c3c3c3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${label}">${body}</svg>`;
 
 export const TOOL_ICONS = {
   // 01 Presupuestador — sheet with $ and bar chart
