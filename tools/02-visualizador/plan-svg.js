@@ -2,6 +2,8 @@
 // Takes Claude's geometry (metres), validates it against the lot and draws a clean,
 // dimensioned SVG. Pure functions, no DOM: runs in the browser and in Node.
 
+import { amueblar, MOB_CSS } from './mobiliario.js';
+
 const S = 40;            // px per metre
 const WALL = 0.15 * S;   // wall stroke
 const M = { left: 78, top: 96, right: 28, bottom: 56 };
@@ -11,6 +13,7 @@ const FILL = { // blueprint tints on navy
   estancia: '#2e2e2e', comedor: '#2e2e2e', cocina: '#2a2a2a', recamara: '#2c2c2c', bano: '#282828',
   cochera: '#202020', patio: '#103329', jardin: '#113a2a', circulacion: '#1f1f1f', escalera: '#262626',
   servicio: '#202020', estudio: '#2b2b2b', local: '#2e2e2e', otro: '#252525',
+  aula: '#2e2e2e', descanso: '#2c2c2c', oficina: '#2b2b2b', enfermeria: '#2a2a2a', recepcion: '#2a2a2a', bodega: '#202020',
 };
 const OPEN = new Set(['patio', 'jardin']);
 
@@ -42,9 +45,18 @@ export function validarPlano(plano) {
         if (ox > 0.1 && oy > 0.1 && ox * oy > 0.25) avisos.push(`${nv.nombre}: "${A.nombre}" y "${B.nombre}" se traslapan ${f2(ox * oy)} m².`);
       }
     }
-    const ids = new Set(espacios.map((e) => e.id));
-    const ok = (a) => ids.has(a.espacio) && Number.isFinite(a.posicion);
-    return { nombre: nv.nombre || `Nivel ${i + 1}`, espacios, puertas: (nv.puertas || []).filter(ok), ventanas: (nv.ventanas || []).filter(ok) };
+    const byId = new Map(espacios.map((e) => [e.id, e]));
+    const ok = (a) => byId.has(a.espacio) && Number.isFinite(a.posicion);
+    // No openings on a party wall (colindancia): only the street front (y = 0) may sit on the lot line.
+    const colindancia = (a) => {
+      const e = byId.get(a.espacio), t = 0.05;
+      return (a.lado === 'oeste' && e.x <= t) || (a.lado === 'este' && e.x + e.w >= F - t) || (a.lado === 'sur' && e.y + e.h >= D - t);
+    };
+    const ventanas = (nv.ventanas || []).filter(ok);
+    const sinColindancia = ventanas.filter((a) => !colindancia(a));
+    if (sinColindancia.length < ventanas.length) avisos.push(`${nv.nombre}: se quitaron ${ventanas.length - sinColindancia.length} ventana(s) hacia colindancias.`);
+    const puertas = (nv.puertas || []).filter(ok).filter((a) => !colindancia(a));
+    return { nombre: nv.nombre || `Nivel ${i + 1}`, espacios, puertas, ventanas: sinColindancia };
   });
   const techado = (nv) => nv.espacios.filter((e) => !OPEN.has(e.tipo)).reduce((s, e) => s + e.w * e.h, 0);
   const areas = niveles.map(techado);
@@ -118,6 +130,8 @@ function nivelSVG(nv, F, D, ox, oy, area, planta = true) {
         : `<line class="step" x1="${ox + (e.x + (e.w * i) / n) * S}" y1="${oy + e.y * S}" x2="${ox + (e.x + (e.w * i) / n) * S}" y2="${oy + (e.y + e.h) * S}"/>`;
     }
   }
+  // furniture (under the walls and labels)
+  for (const e of nv.espacios) g += amueblar(e, S, ox, oy);
   // walls (built rooms)
   for (const e of built) g += `<rect class="wall" x="${ox + e.x * S}" y="${oy + e.y * S}" width="${e.w * S}" height="${e.h * S}"/>`;
 
@@ -204,8 +218,10 @@ export function dibujarPlano(plano0) {
 .door{stroke:#f2f2f2;stroke-width:2}.swing{fill:none;stroke:#b0b0b0;stroke-width:.9;stroke-dasharray:3 2}
 .door.main,.swing.main{stroke:#dcdcdc}.door.main{stroke-width:3}
 .acc{font-size:9.5px;font-weight:700;fill:#c3c3c3;letter-spacing:.06em}
-.rname{fill:#ffffff;font-weight:700}.rdim{fill:#b0b0b0;font-size:9.5px;font-family:'Space Mono',Menlo,monospace}
+.rname{fill:#ffffff;font-weight:700;paint-order:stroke;stroke:#171717;stroke-width:3px;stroke-linejoin:round}.rdim{fill:#b0b0b0;font-size:9.5px;font-family:'Space Mono',Menlo,monospace}
 .dimln{stroke:rgba(195,195,195,.6);stroke-width:.9}.dimln.outer{stroke:#c3c3c3;stroke-width:1.1}.tick{stroke:#c3c3c3;stroke-width:1.2}
+${MOB_CSS}
+.rdim{paint-order:stroke;stroke:#171717;stroke-width:3px}
 .dim{font-size:10px;fill:#f2f2f2;font-family:'Space Mono',Menlo,monospace}
 .lvl{font-size:13px;font-weight:700;fill:#c3c3c3;letter-spacing:.08em;font-family:'Space Mono',Menlo,monospace}.lvl-a{font-size:11px;fill:#b0b0b0}
 </style>
