@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aranceles DRO y bitácora · Arq Ignacio Mondragón R.</title>
+<link rel="icon" href="../../shared/img/app-icon.svg" type="image/svg+xml">
+<link rel="icon" href="../../shared/img/app-icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../shared/img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Kit IA Arq">
+<meta name="theme-color" content="#070707">
+<script type="module" src="../../shared/js/pwa.js"></script>
+<link rel="stylesheet" href="../../shared/css/aec-theme.css">
+<style>
+  fieldset { border: 0; padding: 0; margin: 0 0 6px; min-width: 0; }
+  legend { font-family: var(--mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 12px 0 8px; padding: 0; }
+  .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .partida { display: grid; grid-template-columns: minmax(0, 1fr) 96px 30px; gap: 6px; align-items: end; margin-bottom: 8px; }
+  .partida select { min-width: 0; }
+  .partida .x { height: 38px; padding: 0; }
+  .alfa { font-family: var(--mono); font-size: .72rem; color: var(--text-dim); grid-column: 1 / -1; margin-top: -4px; }
+  .chk { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+  .chk input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .chk .pct { margin-left: auto; font-family: var(--mono); font-size: .78rem; color: var(--text-dim); }
+  .ia textarea { min-height: 84px; }
+  table.t { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  table.t th, table.t td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  table.t th { font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); font-weight: 600; }
+  table.t td.n, table.t th.n { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  table.t tr.off td { color: var(--muted); text-decoration: line-through; }
+  table.t tfoot td { font-weight: 700; border-top: 2px solid var(--line-strong); }
+  table.t tfoot tr.total td { font-size: 1.02rem; color: var(--heading); }
+  .letra { font-family: var(--mono); font-size: .82rem; color: var(--text); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+  .hero { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; }
+  .hero .big { font-family: var(--mono); font-size: clamp(1.7rem, 3.6vw, 2.5rem); font-weight: 700; color: var(--heading); }
+  .expert li { margin: 0 0 6px; }
+  details.formula summary { cursor: pointer; color: var(--text-dim); font-size: .88rem; }
+  details.formula code { font-family: var(--mono); font-size: .82rem; }
+  .ia-notas { margin: 8px 0 0; padding-left: 18px; font-size: .85rem; color: var(--text-dim); }
+  @media (max-width: 560px) { .g3 { grid-template-columns: 1fr 1fr; } }
+  @media print { .layout-sidebar { display: block; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div id="header"></div>
+
+<main class="container page stack">
+  <div class="layout-sidebar">
+    <!-- ================= FORM ================= -->
+    <form id="form" class="card no-print" autocomplete="off">
+      <div class="card-title"><h2 style="margin:0">Arancel D.R.O.</h2><span class="spacer"></span>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-ejemplo">Cargar ejemplo</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-limpiar">Limpiar</button>
+      </div>
+
+      <fieldset class="ia">
+        <legend>Asistente con Claude (opcional)</legend>
+        <div class="field">
+          <label for="desc">Describe la obra y Claude la clasifica en el tabulador</label>
+          <textarea id="desc" placeholder="Ej. Guardería para 30 niños de 226 m² en un nivel, en San Juan del Río, con bodega y patio techado de 40 m²"></textarea>
+        </div>
+        <button type="button" class="btn btn-sm btn-block" id="btn-ia">Clasificar con Claude</button>
+        <div id="ia-out"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>I. Datos del D.R.O.</legend>
+        <div class="field"><label for="dro_nombre">Nombre</label><input id="dro_nombre" type="text" data-perfil></div>
+        <div class="g2">
+          <div class="field"><label for="dro_colegio">Colegio (núm.)</label><input id="dro_colegio" type="text" data-perfil></div>
+          <div class="field"><label for="dro_registro">Reg. D.R.O.</label><input id="dro_registro" type="text" data-perfil></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>II. Propietario</legend>
+        <div class="field"><label for="p_empresa">Empresa / propietario</label><input id="p_empresa" type="text"></div>
+        <div class="g2">
+          <div class="field"><label for="p_rep">Rep. legal</label><input id="p_rep" type="text"></div>
+          <div class="field"><label for="p_tel">Teléfono</label><input id="p_tel" type="tel" inputmode="tel"></div>
+        </div>
+        <div class="g2">
+          <div class="field"><label for="p_dom">Domicilio</label><input id="p_dom" type="text"></div>
+          <div class="field"><label for="p_mail">e-mail</label><input id="p_mail" type="email" inputmode="email"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>III. Datos de la obra</legend>
+        <div class="field"><label for="o_proyecto">Proyecto</label><input id="o_proyecto" type="text"></div>
+        <div class="field"><label for="o_uso">Uso</label><select id="o_uso"></select></div>
+        <div class="g3">
+          <div class="field"><label for="o_ubic">Ubicación</label><input id="o_ubic" type="text"></div>
+          <div class="field"><label for="o_mun">Municipio</label><input id="o_mun" type="text"></div>
+          <div class="field"><label for="o_cat">Clave catastral</label><input id="o_cat" type="text"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>IV. Cálculo del arancel</legend>
+        <div class="g3">
+          <div class="field"><label for="ch">Valor CH ($)</label><input id="ch" type="number" min="0" step="any" inputmode="decimal"><span class="hint" id="ch-hint"></span></div>
+          <div class="field"><label for="b">Exponente b</label><input id="b" type="number" min="0" max="1" step="0.01" inputmode="decimal"></div>
+          <div class="field"><label>UMA</label><input id="uma" type="text" disabled></div>
+        </div>
+        <div id="partidas"></div>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-add">+ Agregar tipo de construcción</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>V. Conceptos a cobrar</legend>
+        <div id="conceptos"></div>
+        <div class="g2" style="margin-top:10px">
+          <div class="field"><label for="bit_tipo">Bitácora CICEQ / CAEQ</label><select id="bit_tipo">
+            <option value="">Sin bitácora</option><option value="casa">Casa habitación</option><option value="comercial">Comercial y servicios</option>
+            <option value="industrial">Industrial</option><option value="desarrollos">Desarrollos</option><option value="obra_publica">Obra pública</option></select></div>
+          <div class="field"><label for="bit_tarifa">Precio de bitácora</label><select id="bit_tarifa"><option value="publico">Público en general</option><option value="dro">D.R.O.</option></select></div>
+        </div>
+        <div class="field" id="bit-monto-f" hidden><label for="bit_monto">Monto del contrato (obra pública, $)</label><input id="bit_monto" type="number" min="0" step="any" inputmode="decimal"></div>
+        <div class="g2">
+          <div class="field"><label for="ad_desc">Adicionales (concepto)</label><input id="ad_desc" type="text" placeholder="Ej. Viáticos a 60 km"></div>
+          <div class="field"><label for="ad_monto">Importe ($)</label><input id="ad_monto" type="number" min="0" step="any" inputmode="decimal"></div>
+        </div>
+      </fieldset>
+
+      <div class="g2" style="margin-top:8px">
+        <button class="btn btn-primary" id="btn-pdf" type="button">Formato FA-1 (PDF)</button>
+        <button class="btn" id="btn-xlsx" type="button">Excel</button>
+      </div>
+    </form>
+
+    <!-- ================= RESULT ================= -->
+    <section id="result" class="stack" aria-live="polite"></section>
+  </div>
+</main>
+
+<script type="module">
+import { appHeader, banner, fmt, escapeHtml, toast, openSettings, busy, slug, exportExcel } from '../../shared/js/ui-components.js';
+import { loadData } from '../../shared/js/data.js';
+import { generateJSON, hasClaudeKey } from '../../shared/js/claude-client.js';
+import { calcularArancel, desglose, costoBitacoraM2, costoBitacoraObraPublica, importeConLetra } from './arancel.js';
+import { SCHEMA, DISCLAIMER, buildSystem, buildPrompt } from './prompt.js';
+
+const $ = (s) => document.querySelector(s);
+appHeader($('#header'), { num: '06', title: 'Aranceles DRO y bitácora' });
+
+const PERFIL_KEY = 'igb-aec.dro_perfil';     // your DRO data, remembered on this device only
+const STATE_KEY = 'igb-aec.aranceles';       // last quote in progress
+const MAX_PARTIDAS = 8;
+
+const { aranceles: T } = await loadData('aranceles');
+const money = (n) => fmt.money(n);
+const m2 = (n) => `${fmt.num(Math.round(n * 100) / 100)} m²`;
+
+// ---------- form setup ----------
+$('#o_uso').innerHTML = T.usos.map((u) => `<option value="${u.id}">${escapeHtml(u.nombre)}</option>`).join('');
+$('#uma').value = `${money(T.parametros.uma)} (${T.parametros.uma_anio})`;
+$('#ch-hint').textContent = `Mínimo ${money(T.parametros.ch_minimo)}`;
+const tipoOpts = `<option value="">Tipo de construcción…</option>` + T.tipos.map((t) => `<option value="${t.id}">${escapeHtml(t.nombre)} · α ${t.alfa}</option>`).join('');
+
+$('#conceptos').innerHTML = T.conceptos.map((c) => `
+  <label class="chk"><input type="checkbox" id="c_${c.id}" ${c.default ? 'checked' : ''}><span>${escapeHtml(c.nombre)}</span><span class="pct">${Math.round(c.pct * 100)} % del arancel</span></label>`).join('');
+
+function addPartida(tipo = '', area = '') {
+  const n = $('#partidas').children.length;
+  if (n >= MAX_PARTIDAS) { toast(`Máximo ${MAX_PARTIDAS} tipos de construcción.`); return; }
+  const row = document.createElement('div');
+  row.className = 'partida';
+  row.innerHTML = `<div class="field" style="margin:0"><label>Tipo ${n + 1}</label><select class="p-tipo">${tipoOpts}</select></div>
+    <div class="field" style="margin:0"><label>Área (m²)</label><input class="p-area" type="number" min="0" step="any" inputmode="decimal"></div>
+    <button type="button" class="btn btn-sm btn-ghost x" title="Quitar">✕</button>`;
+  row.querySelector('.p-tipo').value = String(tipo);
+  row.querySelector('.p-area').value = area;
+  row.querySelector('.x').onclick = () => { row.remove(); if (!$('#partidas').children.length) addPartida(); update(); };
+  $('#partidas').append(row);
+}
+$('#btn-add').onclick = () => { addPartida(); update(); };
+
+const ids = ['p_empresa', 'p_rep', 'p_tel', 'p_dom', 'p_mail', 'o_proyecto', 'o_uso', 'o_ubic', 'o_mun', 'o_cat', 'ch', 'b', 'bit_tipo', 'bit_tarifa', 'bit_monto', 'ad_desc', 'ad_monto'];
+
+function leer() {
+  const v = Object.fromEntries(ids.map((id) => [id, $(`#${id}`).value]));
+  v.partidas = [...document.querySelectorAll('.partida')].map((r) => ({ tipo: Number(r.querySelector('.p-tipo').value) || 0, area: Number(r.querySelector('.p-area').value) || 0 }));
+  v.conceptos = Object.fromEntries(T.conceptos.map((c) => [c.id, $(`#c_${c.id}`).checked]));
+  v.perfil = Object.fromEntries([...document.querySelectorAll('[data-perfil]')].map((el) => [el.id, el.value]));
+  return v;
+}
+
+function escribir(v) {
+  for (const id of ids) if (v[id] != null) $(`#${id}`).value = v[id];
+  $('#partidas').innerHTML = '';
+  (v.partidas?.length ? v.partidas : [{}]).forEach((p) => addPartida(p.tipo || '', p.area || ''));
+  for (const c of T.conceptos) $(`#c_${c.id}`).checked = v.conceptos ? !!v.conceptos[c.id] : c.default;
+}
+
+const VACIO = { ch: T.parametros.ch_minimo, b: T.parametros.b, o_uso: 1, bit_tipo: '', bit_tarifa: 'publico', partidas: [] };
+// Workbook example: 613 m² residential single-family house → $63,514.37 (responsiva + aviso).
+const EJEMPLO = { ...VACIO, o_proyecto: 'Casa residencial', o_uso: 4, o_ubic: 'San Juan del Río', o_mun: 'San Juan del Río', partidas: [{ tipo: 4, area: 613 }] };
+
+// ---------- calculation + render ----------
+let last = null;
+function update() {
+  const v = leer();
+  $('#bit-monto-f').hidden = v.bit_tipo !== 'obra_publica';
+  try { localStorage.setItem(STATE_KEY, JSON.stringify({ ...v, perfil: undefined })); localStorage.setItem(PERFIL_KEY, JSON.stringify(v.perfil)); } catch {}
+  document.querySelectorAll('.partida').forEach((r) => {
+    const t = T.tipos.find((x) => x.id === Number(r.querySelector('.p-tipo').value));
+    r.title = t ? `α = ${t.alfa}` : '';
+  });
+  const a = calcularArancel(v.partidas, { ch: v.ch, b: v.b }, T);
+  const d = desglose(a.arancel, a.areaTotal, a.parametrico, {
+    conceptos: v.conceptos,
+    bitacora: { tipo: v.bit_tipo || null, tarifa: v.bit_tarifa, monto: v.bit_monto },
+    adicionales: [{ descripcion: v.ad_desc, monto: v.ad_monto }],
+  }, T);
+  last = { v, a, d };
+  render(last);
+}
+
+function experto({ v, a, d }) {
+  const out = [];
+  if (Number(v.ch) < T.parametros.ch_minimo) out.push(`El CH capturado (${money(Number(v.ch) || 0)}) está por debajo del mínimo; se aplica ${money(T.parametros.ch_minimo)}, como marca el formato.`);
+  out.push(`Factor de escala por superficie A<sup>−b</sup> = ${a.areaTotal.toFixed(0)}<sup>−${a.b}</sup> = <b>${a.factorEscala.toFixed(4)}</b>: a mayor superficie, menor costo por m² (economía de escala del tabulador).`);
+  out.push(`El arancel completo (100 %) equivale a <b>${fmt.pct(a.parametrico ? (a.arancel / a.parametrico) * 100 : 0, 2)}</b> del costo paramétrico de la obra (${money(a.parametrico)}, ${money(a.parametricoM2)}/m²).`);
+  const off = d.filas.filter((f) => f.pct && !f.activo);
+  if (off.length) out.push(`No estás cobrando: ${off.map((f) => `${escapeHtml(f.nombre)} (${money(f.importe)})`).join(', ')}. Con todos los conceptos el arancel sería ${money(a.arancel)}.`);
+  if (!v.bit_tipo) out.push('No incluiste la bitácora del colegio: si tú la tramitas, agrégala para no absorber su costo.');
+  out.push(`Horas de supervisión/consultoría estimadas: <b>${a.horas.toFixed(1)} h</b> (mínimo ${T.parametros.horas.minimo} h por tipo).`);
+  if (a.areaTotal > 0 && d.porM2 < 50) out.push('El honorario por m² es bajo: revisa si la obra tiene etapas o partidas que deban cobrarse por separado.');
+  return out;
+}
+
+function render({ v, a, d }) {
+  const R = $('#result');
+  if (!a.filas.length) {
+    R.innerHTML = `<div class="card empty"><h2>Captura el tipo de construcción y el área</h2><p>O describe la obra arriba y deja que Claude la clasifique. También puedes presionar «Cargar ejemplo».</p></div>`;
+    return;
+  }
+  const bit = d.bitacora;
+  const bitComparativa = ['casa', 'comercial', 'industrial', 'desarrollos'].map((id) => costoBitacoraM2(id, a.areaTotal, T));
+  R.innerHTML = `
+  <div class="card">
+    <div class="eyebrow">Importe de actividades contratadas · sin IVA</div>
+    <div class="hero"><span class="big">${money(d.subtotal)}</span><span>${money(d.porM2)}/m² · ${fmt.pct(d.pctObra * 100, 2)} del costo de obra</span></div>
+    <div class="letra" style="margin-top:10px">SON: (${escapeHtml(importeConLetra(d.subtotal))})</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="label">Arancel total (100 %)</div><div class="value">${money(a.arancel)}</div><div class="sub">${m2(a.areaTotal)} · CH ${money(a.CH)}</div></div>
+    <div class="stat"><div class="label">Con IVA (16 %)</div><div class="value">${money(d.total)}</div><div class="sub">IVA ${money(d.iva)}</div></div>
+    <div class="stat"><div class="label">Horas de supervisión</div><div class="value">${a.horas.toFixed(1)} h</div><div class="sub">consultoría estimada</div></div>
+    <div class="stat"><div class="label">Paramétrico de construcción</div><div class="value">${money(a.parametrico)}</div><div class="sub">${money(a.parametricoM2)}/m²</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h2 style="margin:0">IV. Cálculo del arancel</h2></div>
+    <div class="table-wrap"><table class="t">
+      <thead><tr><th>Tipo de construcción</th><th class="n">Área</th><th class="n">α</th><th class="n">Importe arancel</th><th class="n">Horas</th><th class="n">Paramétrico</th></tr></thead>
+      <tbody>${a.filas.map((f) => `<tr><td>${escapeHtml(f.nombre)}</td><td class="n">${m2(f.area)}</td><td class="n">${f.alfa}</td><td class="n">${money(f.importe)}</td><td class="n">${f.horas.toFixed(1)}</td><td class="n">${money(f.parametrico)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td>Totales</td><td class="n">${m2(a.areaTotal)}</td><td></td><td class="n">${money(a.arancel)}</td><td class="n">${a.horas.toFixed(1)}</td><td class="n">${money(a.parametrico)}</td></tr></tfoot>
+    </table></div>
+    <details class="formula" style="margin-top:10px"><summary>¿Cómo se calcula?</summary>
+      <p><code>Importe = A<sub>total</sub><sup>−b</sup> × CH × α × área</code> · <code>Horas = máx(Importe × 0.4 ÷ (CH × 2.5), 3)</code> · <code>Paramétrico = área × α × CH × 10</code>. CH = ${money(a.CH)}, b = ${a.b}. Es la misma fórmula de tu formato FA-1.</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h2 style="margin:0">V. Desglose para cobro</h2></div>
+    <div class="table-wrap"><table class="t">
+      <thead><tr><th>Concepto</th><th class="n">%</th><th class="n">Importe</th></tr></thead>
+      <tbody>${d.filas.map((f) => `<tr class="${f.activo ? '' : 'off'}"><td>${escapeHtml(f.nombre)}${f.activo ? '' : ' <span class="dim">(no contratado)</span>'}</td><td class="n">${f.pct != null ? Math.round(f.pct * 100) + ' %' : '—'}</td><td class="n">${money(f.importe)}</td></tr>`).join('')}</tbody>
+      <tfoot>
+        <tr><td colspan="2">Subtotal (actividades contratadas)</td><td class="n">${money(d.subtotal)}</td></tr>
+        <tr><td colspan="2">IVA 16 %</td><td class="n">${money(d.iva)}</td></tr>
+        <tr class="total"><td colspan="2">Total con IVA</td><td class="n">${money(d.total)}</td></tr>
+      </tfoot>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h2 style="margin:0">Bitácora CICEQ / CAEQ</h2></div>
+    ${bit ? `<p style="margin-top:0">Seleccionada: <b>${escapeHtml(bit.nombre)}</b> · ${escapeHtml(bit.tramo)}${bit.tarifa != null ? ` · ${money(bit.tarifa)}/m²` : ''}${bit.pct != null ? ` · ${(bit.pct * 100).toFixed(4)} % del contrato` : ''}: bitácora ${money(bit.costo)} + libro ${money(v.bit_tarifa === 'dro' ? bit.libroDro : bit.libroPublico)}${bit.cargoExtra ? ` + ${money(bit.cargoExtra)}` : ''} = <b>${money(v.bit_tarifa === 'dro' ? bit.totalDro : bit.totalPublico)}</b></p>` : ''}
+    <div class="table-wrap"><table class="t">
+      <thead><tr><th>Tipo (para ${m2(a.areaTotal)})</th><th>Tramo</th><th class="n">Bitácora</th><th class="n">Total público</th><th class="n">Total D.R.O.</th></tr></thead>
+      <tbody>${bitComparativa.map((b) => `<tr${bit?.id === b.id ? ' style="background:var(--surface-raised)"' : ''}><td>${escapeHtml(b.nombre)}</td><td>${escapeHtml(b.tramo)}</td><td class="n">${money(b.costo)}</td><td class="n">${money(b.totalPublico)}</td><td class="n">${money(b.totalDro)}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <p class="dim" style="font-size:.8rem;margin-bottom:0">Libro: ${money(T.bitacora.libro.publico)} público / ${money(T.bitacora.libro.dro)} D.R.O., más cargo de ${money(T.bitacora.cargo_extra)} (excepto obra pública), como en tu hoja.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h2 style="margin:0">Lectura de experto</h2></div>
+    <ul class="expert">${experto({ v, a, d }).map((t) => `<li>${t}</li>`).join('')}</ul>
+    <div class="eyebrow" style="margin-top:8px">Notas del formato</div>
+    <ul class="expert">${T.notas.map((n) => `<li>${escapeHtml(n)}</li>`).join('')}</ul>
+  </div>
+  <p class="disclaimer">${escapeHtml(DISCLAIMER)}</p>`;
+}
+
+// ---------- Claude assistant (classification only; figures come from arancel.js) ----------
+$('#btn-ia').onclick = async () => {
+  const text = $('#desc').value.trim();
+  if (!text) { $('#desc').focus(); return; }
+  if (!hasClaudeKey()) { const ok = await openSettings(); if (!ok && !hasClaudeKey()) return; }
+  const done = busy($('#btn-ia'), 'Clasificando…');
+  try {
+    const { data } = await generateJSON({ system: buildSystem(T), prompt: buildPrompt(text), schema: SCHEMA, effort: 'low', maxTokens: 4000, gemini: false });
+    const partidas = (data.partidas || []).filter((p) => T.tipos.some((t) => t.id === p.tipo)).slice(0, MAX_PARTIDAS);
+    if (!partidas.length) throw new Error('Claude no encontró un tipo de construcción en el catálogo.');
+    $('#partidas').innerHTML = '';
+    partidas.forEach((p) => addPartida(p.tipo, p.area || ''));
+    if (T.usos.some((u) => u.id === data.uso)) $('#o_uso').value = data.uso;
+    $('#bit_tipo').value = data.bitacora === 'ninguna' ? '' : data.bitacora;
+    if (data.proyecto && !$('#o_proyecto').value) $('#o_proyecto').value = data.proyecto;
+    const nombre = (id) => T.tipos.find((t) => t.id === id)?.nombre ?? id;
+    $('#ia-out').innerHTML = `<ul class="ia-notas">${partidas.map((p) => `<li><b>${escapeHtml(nombre(p.tipo))}</b>${p.area ? ` · ${m2(p.area)}` : ' · <b>captura el área</b>'}: ${escapeHtml(p.motivo)}</li>`).join('')}${(data.notas || []).map((n) => `<li>${escapeHtml(n)}</li>`).join('')}</ul>`;
+    update();
+    toast('Clasificación lista. Revisa tipos y áreas: el cálculo es del tabulador.', 'ok');
+  } catch (err) {
+    console.error('[aranceles] Claude', err);
+    $('#ia-out').innerHTML = banner('danger', `No se pudo clasificar: ${escapeHtml(err?.message || 'error')}`);
+  } finally { done(); }
+};
+
+// ---------- exports ----------
+$('#btn-pdf').onclick = async () => {
+  if (!last?.a.filas.length) { toast('Primero captura un tipo de construcción y su área.'); return; }
+  const { v, a, d } = last;
+  const { createPdf } = await import('../../shared/js/pdf-export.js');
+  const uso = T.usos.find((u) => u.id === Number(v.o_uso))?.nombre ?? '';
+  const pdf = await createPdf({ title: 'Aranceles mínimos profesionales para D.R.O.', subtitle: 'Formato FA-1 / V.03-24', docId: fmt.date(), disclaimer: DISCLAIMER });
+  pdf.heading('I. Datos del D.R.O.').keyValues([['Nombre', v.perfil.dro_nombre], ['Colegio', v.perfil.dro_colegio], ['Reg. D.R.O.', v.perfil.dro_registro]]);
+  pdf.heading('II. Datos del propietario').keyValues([['Empresa', v.p_empresa], ['Rep. legal', v.p_rep], ['Domicilio', v.p_dom], ['Teléfono', v.p_tel], ['e-mail', v.p_mail]]);
+  pdf.heading('III. Datos de la obra').keyValues([['Proyecto', v.o_proyecto], ['Uso', uso], ['Ubicación', v.o_ubic], ['Municipio', v.o_mun], ['Clave catastral', v.o_cat], ['Base CH', money(a.CH)], ['UMA', money(T.parametros.uma)], ['b', a.b]]);
+  pdf.heading('IV. Cálculo del arancel').table({
+    head: [['Tipo de construcción', 'Área (m²)', 'Factor α', 'Importe arancel', 'Horas superv.', 'Paramétrico']],
+    body: a.filas.map((f) => [f.nombre, fmt.num(f.area), f.alfa, money(f.importe), f.horas.toFixed(1), money(f.parametrico)]),
+    foot: [['Totales', fmt.num(a.areaTotal), '', money(a.arancel), a.horas.toFixed(1), money(a.parametrico)]],
+    columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } },
+  });
+  pdf.heading('V. Desglose de importes por conceptos para efecto de cobro').table({
+    head: [['', 'Concepto', '%', 'Importe']],
+    body: d.filas.map((f) => [f.activo ? 'X' : '', f.nombre, f.pct != null ? `${Math.round(f.pct * 100)} %` : '', money(f.importe)]),
+    foot: [['', 'Importe actividades contratadas', `${money(d.porM2)}/m²`, money(d.subtotal)], ['', 'IVA 16 %', '', money(d.iva)], ['', 'Total con IVA', '', money(d.total)]],
+    columnStyles: { 0: { cellWidth: 8, halign: 'center' }, 2: { halign: 'right' }, 3: { halign: 'right' } },
+  });
+  pdf.paragraph(`SON: (${importeConLetra(d.subtotal)}) más IVA.`, { bold: true });
+  pdf.bullets(T.notas, { size: 8 });
+  pdf.heading('VI. Aceptación y registro de arancel');
+  pdf.signatures(['El Propietario', `El D.R.O.\n${v.perfil.dro_nombre || ''}`, 'Registro ante la Comisión (bitácora, fecha)']);
+  pdf.save(`arancel-dro-${slug(v.o_proyecto || 'obra')}.pdf`);
+};
+
+$('#btn-xlsx').onclick = async () => {
+  if (!last?.a.filas.length) { toast('Primero captura un tipo de construcción y su área.'); return; }
+  const { v, a, d } = last;
+  await exportExcel(`arancel-dro-${slug(v.o_proyecto || 'obra')}.xlsx`, [
+    { name: 'Arancel', cols: [44, 12, 10, 16, 12, 16], rows: [
+      ['Tipo de construcción', 'Área (m²)', 'Factor α', 'Importe arancel', 'Horas', 'Paramétrico'],
+      ...a.filas.map((f) => [f.nombre, f.area, f.alfa, Math.round(f.importe * 100) / 100, Math.round(f.horas * 10) / 10, Math.round(f.parametrico * 100) / 100]),
+      ['TOTALES', a.areaTotal, '', Math.round(a.arancel * 100) / 100, Math.round(a.horas * 10) / 10, Math.round(a.parametrico * 100) / 100],
+      [], ['Base CH', a.CH], ['b', a.b], ['Proyecto', v.o_proyecto], ['Ubicación', v.o_ubic],
+    ] },
+    { name: 'Desglose', cols: [48, 8, 16, 14], rows: [
+      ['Concepto', '%', 'Importe', 'Contratado'],
+      ...d.filas.map((f) => [f.nombre, f.pct != null ? f.pct : '', Math.round(f.importe * 100) / 100, f.activo ? 'Sí' : 'No']),
+      ['Subtotal', '', Math.round(d.subtotal * 100) / 100], ['IVA 16 %', '', Math.round(d.iva * 100) / 100], ['Total', '', Math.round(d.total * 100) / 100],
+      [], ['Con letra', importeConLetra(d.subtotal)],
+    ] },
+  ]);
+};
+
+// ---------- init ----------
+$('#btn-ejemplo').onclick = () => { escribir(EJEMPLO); update(); };
+$('#btn-limpiar').onclick = () => { escribir(VACIO); ['p_empresa', 'p_rep', 'p_tel', 'p_dom', 'p_mail', 'o_proyecto', 'o_ubic', 'o_mun', 'o_cat', 'ad_desc', 'ad_monto', 'bit_monto'].forEach((id) => { $(`#${id}`).value = ''; }); $('#ia-out').innerHTML = ''; update(); };
+$('#form').addEventListener('input', update);
+$('#form').addEventListener('change', update);
+
+let perfil = null, estado = null;
+try { perfil = JSON.parse(localStorage.getItem(PERFIL_KEY) || 'null'); estado = JSON.parse(localStorage.getItem(STATE_KEY) || 'null'); } catch {}
+for (const el of document.querySelectorAll('[data-perfil]')) el.value = perfil?.[el.id] ?? (el.id === 'dro_nombre' ? 'Arq Ignacio Mondragón R.' : '');
+escribir(estado?.partidas ? estado : EJEMPLO);
+update();
+</script>
+</body>
+</html>

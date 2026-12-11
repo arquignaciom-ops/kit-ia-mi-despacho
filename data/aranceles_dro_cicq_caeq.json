@@ -1,0 +1,720 @@
+{
+ "_meta": {
+  "titulo": "Aranceles mínimos profesionales para Director Responsable de Obra (DRO) y costo de bitácora CICEQ / CAEQ",
+  "fuente": "Hoja de cálculo ARANCELES-DRO-CICQ-CAEQ-A-2027.xlsx del Arq Ignacio Mondragón R. (formato FA-1 / V.03-24, pestañas «DRO V.04-2025» y «COSTO BITACORA CICEQ CAEQ 2025»). Valores copiados tal cual.",
+  "fecha": "2025-02",
+  "refresh": "yearly",
+  "tier": 1,
+  "nota": "Los tabuladores los fijan los colegios (CICEQ / CAEQ). Actualizar cuando publiquen nuevos valores (CH, UMA, bitácora)."
+ },
+ "parametros": {
+  "ch_minimo": 940,
+  "b": 0.3,
+  "uma": 113.14,
+  "uma_anio": 2025,
+  "factor_parametrico": 10,
+  "horas": {
+   "fraccion": 0.4,
+   "divisor_ch": 2.5,
+   "minimo": 3
+  },
+  "iva": 0.16
+ },
+ "conceptos": [
+  {
+   "id": "responsiva",
+   "nombre": "Responsiva DRO",
+   "pct": 0.6,
+   "default": true
+  },
+  {
+   "id": "gestoria",
+   "nombre": "Gestoría en Ventanilla Única",
+   "pct": 0.1,
+   "default": false
+  },
+  {
+   "id": "visitas",
+   "nombre": "Visitas de supervisión a obra",
+   "pct": 0.2,
+   "default": false
+  },
+  {
+   "id": "aviso",
+   "nombre": "Aviso de Terminación de Obra",
+   "pct": 0.1,
+   "default": true
+  }
+ ],
+ "notas": [
+  "Importes no incluyen IVA.",
+  "Importes en pesos mexicanos.",
+  "Se considera un periodo máximo de doce meses para la ejecución de los trabajos.",
+  "No incluye estudios, mecánica de suelos, ni proyectos.",
+  "El importe únicamente considera las actividades indicadas.",
+  "No incluye viáticos a más de 25 km."
+ ],
+ "usos": [
+  {
+   "id": 1,
+   "nombre": "URBANIZACION PROGRESIVA (0-60m2)",
+   "k": 0.04
+  },
+  {
+   "id": 2,
+   "nombre": "HABITACIONAL POPULAR URBANO",
+   "k": 0.06
+  },
+  {
+   "id": 3,
+   "nombre": "RESIDENCIAL URBANO (61-120m2)",
+   "k": 0.3
+  },
+  {
+   "id": 4,
+   "nombre": "RESIDENCIAL CAMPESTRE (112-180 m2)",
+   "k": 0.4
+  },
+  {
+   "id": 5,
+   "nombre": "RUSTICO CAMPESTRE (MAYOR A 180 m2)",
+   "k": 0.5
+  },
+  {
+   "id": 6,
+   "nombre": "INDUSTRIA LIGERA (MENOR A 500 m2)",
+   "k": 0.4
+  },
+  {
+   "id": 7,
+   "nombre": "INDUSTRIA MEDIANA (501-2,000 m2)",
+   "k": 0.45
+  },
+  {
+   "id": 8,
+   "nombre": "INDUSTRIA PESADA (MAYOR A 2,000 m2)",
+   "k": 0.5
+  },
+  {
+   "id": 9,
+   "nombre": "COMERCIAL Y SERVICIOS",
+   "k": 0.4
+  },
+  {
+   "id": 10,
+   "nombre": "DESARROLLOS",
+   "k": 0.5
+  },
+  {
+   "id": 11,
+   "nombre": "RADIO BASE CELULAR, SISTEMAS DE TRANSMISION",
+   "k": 0.4
+  },
+  {
+   "id": 12,
+   "nombre": "OBRA PUBLICA",
+   "k": 0.0
+  }
+ ],
+ "tipos": [
+  {
+   "id": 2,
+   "nombre": "HAB. UNIF. INTERES SOCIAL",
+   "alfa": 0.68
+  },
+  {
+   "id": 3,
+   "nombre": "HAB. UNIF. POPULAR",
+   "alfa": 0.88
+  },
+  {
+   "id": 4,
+   "nombre": "HAB. UNIF. RESIDENCIAL",
+   "alfa": 1.08
+  },
+  {
+   "id": 5,
+   "nombre": "HAB. UNIF. CAMPESTRE",
+   "alfa": 1.0
+  },
+  {
+   "id": 6,
+   "nombre": "PLURIFAMILIAR INTERES SOCIAL",
+   "alfa": 0.578
+  },
+  {
+   "id": 7,
+   "nombre": "PLURIFAMILIAR POPULAR",
+   "alfa": 0.748
+  },
+  {
+   "id": 8,
+   "nombre": "PLURIFAMILIAR RESIDENCIAL",
+   "alfa": 0.918
+  },
+  {
+   "id": 9,
+   "nombre": "PLURIFAMILIAR CAMPESTRE",
+   "alfa": 0.85
+  },
+  {
+   "id": 10,
+   "nombre": "CONJUNTOS HAB. INTERES SOCIAL",
+   "alfa": 0.65
+  },
+  {
+   "id": 11,
+   "nombre": "CONJUNTOS HAB. POPULAR",
+   "alfa": 0.85
+  },
+  {
+   "id": 12,
+   "nombre": "CONJUNTOS HAB. RESIDENCIAL",
+   "alfa": 1.05
+  },
+  {
+   "id": 13,
+   "nombre": "CONJUNTOS HAB. CAMPESTRE",
+   "alfa": 0.95
+  },
+  {
+   "id": 14,
+   "nombre": "EDIFICIOS DE MENOS DE 5 NIVELES",
+   "alfa": 1.0
+  },
+  {
+   "id": 15,
+   "nombre": "EDIFICIOS DE 5 A 12 NIVELES",
+   "alfa": 1.05
+  },
+  {
+   "id": 16,
+   "nombre": "EDIFICIOS DE 12 A 20 NIVELES",
+   "alfa": 1.1
+  },
+  {
+   "id": 17,
+   "nombre": "EDIFICIOS DE MAS DE 20 NIVELES",
+   "alfa": 1.15
+  },
+  {
+   "id": 18,
+   "nombre": "SERVICIO OFICINAS",
+   "alfa": 1.1
+  },
+  {
+   "id": 19,
+   "nombre": "SERVICIO BANCOS Y OF. PUBLICAS",
+   "alfa": 1.15
+  },
+  {
+   "id": 20,
+   "nombre": "COMERCIO ALMACENAMIENTO Y ABASTO",
+   "alfa": 0.5
+  },
+  {
+   "id": 21,
+   "nombre": "COMERCIO TIENDAS DE PRODUCTOS BASICOS",
+   "alfa": 0.9
+  },
+  {
+   "id": 22,
+   "nombre": "COMERCIO TIENDAS DE ESPECIALIDADES",
+   "alfa": 1.0
+  },
+  {
+   "id": 23,
+   "nombre": "COMERCIO TIENDAS DE AUTOSERVICIO",
+   "alfa": 1.15
+  },
+  {
+   "id": 24,
+   "nombre": "COMERCIO TIENDAS DEPARTAMENTALES",
+   "alfa": 1.1
+  },
+  {
+   "id": 25,
+   "nombre": "CENTROS COMERCIALES",
+   "alfa": 1.2
+  },
+  {
+   "id": 26,
+   "nombre": "COMERCIO DE MATERIALES Y VEHICULOS",
+   "alfa": 0.75
+  },
+  {
+   "id": 27,
+   "nombre": "COMERCIO SALONES DE BELLEZA, LAVANDERIAS",
+   "alfa": 0.95
+  },
+  {
+   "id": 28,
+   "nombre": "SALUD UNIDAD MEDICA DE PRIMER CONTACTO",
+   "alfa": 0.9
+  },
+  {
+   "id": 29,
+   "nombre": "SALUD CLINICAS",
+   "alfa": 1.0
+  },
+  {
+   "id": 30,
+   "nombre": "SALUD CLINICA HOSPITAL",
+   "alfa": 1.15
+  },
+  {
+   "id": 31,
+   "nombre": "SALUD HOPITAL DE PRIMER NIVEL",
+   "alfa": 1.2
+  },
+  {
+   "id": 32,
+   "nombre": "SALUD HOPITAL DE ESPECIALIDADES",
+   "alfa": 1.3
+  },
+  {
+   "id": 33,
+   "nombre": "SALUD UNIDAD DE URGENCIAS",
+   "alfa": 1.25
+  },
+  {
+   "id": 34,
+   "nombre": "ASISTENCIA SOCIAL CASA CUNA",
+   "alfa": 1.05
+  },
+  {
+   "id": 35,
+   "nombre": "ASISTENCIA SOCIAL GUARDERIAS",
+   "alfa": 1.02
+  },
+  {
+   "id": 36,
+   "nombre": "ASISTENCIA SOCIAL ORFANATORIOS",
+   "alfa": 1.0
+  },
+  {
+   "id": 37,
+   "nombre": "ASISTENCIA SOCIAL CENTRO DE INTEGRACION JUVENIL",
+   "alfa": 0.95
+  },
+  {
+   "id": 38,
+   "nombre": "ASISTENCIA SOCIAL HOGAR INDIGENTES",
+   "alfa": 0.8
+  },
+  {
+   "id": 39,
+   "nombre": "ASISTENCIA SOCIAL HOGAR DE ANCIANOS",
+   "alfa": 1.0
+  },
+  {
+   "id": 40,
+   "nombre": "ASISTENCIA SOCIAL VELATORIO",
+   "alfa": 0.8
+  },
+  {
+   "id": 41,
+   "nombre": "ASISTENCIA ANIMAL",
+   "alfa": 0.5
+  },
+  {
+   "id": 42,
+   "nombre": "EDUCACION PREESCOLAR",
+   "alfa": 1.05
+  },
+  {
+   "id": 43,
+   "nombre": "EDUCACION PRIMARIA",
+   "alfa": 1.1
+  },
+  {
+   "id": 44,
+   "nombre": "EDUCACION SECUNDARIA",
+   "alfa": 1.15
+  },
+  {
+   "id": 45,
+   "nombre": "EDUCACION PREPARATORIA",
+   "alfa": 1.2
+  },
+  {
+   "id": 46,
+   "nombre": "ESCUELA NIÑOS ATIPICOS",
+   "alfa": 1.25
+  },
+  {
+   "id": 47,
+   "nombre": "EDUCACION SUPERIOR",
+   "alfa": 1.3
+  },
+  {
+   "id": 48,
+   "nombre": "INSTITUTOS CIENTIFICOS",
+   "alfa": 1.4
+  },
+  {
+   "id": 49,
+   "nombre": "ACADEMIAS",
+   "alfa": 1.35
+  },
+  {
+   "id": 50,
+   "nombre": "EDUCACION SECUNDARIA Y PREPARATORIA ABIERTA",
+   "alfa": 1.0
+  },
+  {
+   "id": 51,
+   "nombre": "AUDITORIOS Y CENTROS DE CONVENCIONES",
+   "alfa": 1.5
+  },
+  {
+   "id": 52,
+   "nombre": "FERIAS, TEATROS Y CINES",
+   "alfa": 1.6
+  },
+  {
+   "id": 53,
+   "nombre": "CENTROS COMUNITARIOS Y CLUBES SOCIALES",
+   "alfa": 1.25
+  },
+  {
+   "id": 54,
+   "nombre": "CLUBES CAMPESTRES Y DE GOLF",
+   "alfa": 1.55
+  },
+  {
+   "id": 55,
+   "nombre": "CENTROS NOCTURNOS",
+   "alfa": 1.65
+  },
+  {
+   "id": 56,
+   "nombre": "HIPODROMOS, GALGODROMOS, VELODROMOS, AUTODROMOS",
+   "alfa": 1.6
+  },
+  {
+   "id": 57,
+   "nombre": "PISTAS DE EQUITACION",
+   "alfa": 1.0
+  },
+  {
+   "id": 58,
+   "nombre": "CANALES O LAGOS PARA REGATAS, CAMPOS DE TIRO",
+   "alfa": 1.1
+  },
+  {
+   "id": 59,
+   "nombre": "PLAZAS Y EXPLANADAS DEPORTIVAS",
+   "alfa": 0.75
+  },
+  {
+   "id": 60,
+   "nombre": "JARDINES Y PARQUES",
+   "alfa": 0.55
+  },
+  {
+   "id": 61,
+   "nombre": "CENTROS DEPORTIVOS Y ESTADIOS",
+   "alfa": 1.3
+  },
+  {
+   "id": 62,
+   "nombre": "ALBERCAS",
+   "alfa": 1.9
+  },
+  {
+   "id": 63,
+   "nombre": "GIMNASIOS, BOLICHE, BILLARES",
+   "alfa": 1.65
+  },
+  {
+   "id": 64,
+   "nombre": "HOTELES",
+   "alfa": 1.8
+  },
+  {
+   "id": 65,
+   "nombre": "MOTELES",
+   "alfa": 1.5
+  },
+  {
+   "id": 66,
+   "nombre": "CASA DE HUESPEDES Y ALBERGUES",
+   "alfa": 1.0
+  },
+  {
+   "id": 67,
+   "nombre": "TERMINALES DE TRANSPORTE TERRESTRE",
+   "alfa": 1.3
+  },
+  {
+   "id": 68,
+   "nombre": "ESTACIONES DE FERROCARRIL",
+   "alfa": 1.15
+  },
+  {
+   "id": 69,
+   "nombre": "ESTACIONAMIENTOS",
+   "alfa": 0.85
+  },
+  {
+   "id": 70,
+   "nombre": "AEROPUERTOS",
+   "alfa": 2.0
+  },
+  {
+   "id": 71,
+   "nombre": "AGENCIAS Y CENTRALES DE CORREO Y TELEGRAFO",
+   "alfa": 0.8
+  },
+  {
+   "id": 72,
+   "nombre": "ESTACIONES DE RADIO",
+   "alfa": 1.95
+  },
+  {
+   "id": 73,
+   "nombre": "ESTACIONES DE TELEVISION",
+   "alfa": 2.05
+  },
+  {
+   "id": 74,
+   "nombre": "PLANTAS DE TRATAMIENTO DE AGUAS Y SUBESTACIONES ELECTRICAS",
+   "alfa": 2.15
+  },
+  {
+   "id": 75,
+   "nombre": "CARCAMOS Y BOMBAS",
+   "alfa": 2.1
+  },
+  {
+   "id": 76,
+   "nombre": "BASUREROS Y RELLENOS SANITARIOS",
+   "alfa": 1.2
+  },
+  {
+   "id": 77,
+   "nombre": "GARITAS DE POLICIA Y ESTACIONES CENTRALES",
+   "alfa": 0.75
+  },
+  {
+   "id": 78,
+   "nombre": "ENCIERRO DE VEHICULOS",
+   "alfa": 0.45
+  },
+  {
+   "id": 79,
+   "nombre": "BOMBEROS",
+   "alfa": 0.95
+  },
+  {
+   "id": 80,
+   "nombre": "RECLUSORIO",
+   "alfa": 1.15
+  },
+  {
+   "id": 81,
+   "nombre": "PROTECCION CIVIL",
+   "alfa": 0.8
+  },
+  {
+   "id": 82,
+   "nombre": "INDUSTRIA LIGERA",
+   "alfa": 0.5
+  },
+  {
+   "id": 83,
+   "nombre": "INDUSTRIA MEDIANA",
+   "alfa": 0.7
+  },
+  {
+   "id": 84,
+   "nombre": "INDUSTRIA PESADA",
+   "alfa": 0.9
+  },
+  {
+   "id": 85,
+   "nombre": "OBRA ESPECIAL  0.75",
+   "alfa": 0.75
+  },
+  {
+   "id": 86,
+   "nombre": "OBRA ESPECIAL  0.8",
+   "alfa": 0.8
+  },
+  {
+   "id": 87,
+   "nombre": "OBRA ESPECIAL  0.85",
+   "alfa": 0.85
+  },
+  {
+   "id": 88,
+   "nombre": "OBRA ESPECIAL  0.9",
+   "alfa": 0.9
+  },
+  {
+   "id": 89,
+   "nombre": "OBRA ESPECIAL  0.95",
+   "alfa": 0.95
+  },
+  {
+   "id": 90,
+   "nombre": "OBRA ESPECIAL  1",
+   "alfa": 1.0
+  },
+  {
+   "id": 91,
+   "nombre": "OBRA ESPECIAL  1.05",
+   "alfa": 1.05
+  },
+  {
+   "id": 92,
+   "nombre": "OBRA ESPECIAL  1.1",
+   "alfa": 1.1
+  },
+  {
+   "id": 93,
+   "nombre": "OBRA ESPECIAL  1.15",
+   "alfa": 1.15
+  },
+  {
+   "id": 94,
+   "nombre": "OBRA ESPECIAL  1.2",
+   "alfa": 1.2
+  },
+  {
+   "id": 95,
+   "nombre": "OBRA ESPECIAL  1.25",
+   "alfa": 1.25
+  },
+  {
+   "id": 96,
+   "nombre": "OBRA ESPECIAL  1.3",
+   "alfa": 1.3
+  },
+  {
+   "id": 97,
+   "nombre": "OBRA ESPECIAL  1.35",
+   "alfa": 1.35
+  },
+  {
+   "id": 98,
+   "nombre": "OBRA ESPECIAL  1.4",
+   "alfa": 1.4
+  },
+  {
+   "id": 99,
+   "nombre": "OBRA ESPECIAL  1.45",
+   "alfa": 1.45
+  },
+  {
+   "id": 100,
+   "nombre": "OBRA ESPECIAL  1.5",
+   "alfa": 1.5
+  }
+ ],
+ "bitacora": {
+  "libro": {
+   "publico": 348,
+   "dro": 300
+  },
+  "cargo_extra": 50,
+  "tipos": [
+   {
+    "id": "casa",
+    "nombre": "Casa habitación (progresiva, popular, residencial, campestre)",
+    "minimo": 150,
+    "hasta": 100,
+    "tramos": [
+     {
+      "de": 100,
+      "a": 350,
+      "rate_de": 1.5,
+      "rate_a": 3
+     }
+    ],
+    "rate_mayor": 3,
+    "cargo_extra": true
+   },
+   {
+    "id": "comercial",
+    "nombre": "Comercial y servicios",
+    "minimo": 800,
+    "hasta": 400,
+    "tramos": [
+     {
+      "de": 400,
+      "a": 1000,
+      "rate_de": 2,
+      "rate_a": 2
+     }
+    ],
+    "rate_mayor": 2,
+    "cargo_extra": true,
+    "nota": "Entre 400 y 1,000 m² el $/m² va de (800 ÷ 400) = 2.00 a 2.00."
+   },
+   {
+    "id": "industrial",
+    "nombre": "Industrial",
+    "minimo": 1250,
+    "hasta": 500,
+    "tramos": [
+     {
+      "de": 500,
+      "a": 10000,
+      "rate_de": 2.5,
+      "rate_a": 2.5
+     },
+     {
+      "de": 10000,
+      "a": 20000,
+      "rate_de": 2.5,
+      "rate_a": 2.5
+     }
+    ],
+    "rate_mayor": 2.5,
+    "cargo_extra": true
+   },
+   {
+    "id": "desarrollos",
+    "nombre": "Desarrollos (inmobiliario, comercial, industrial)",
+    "minimo": 2000,
+    "hasta": 1000,
+    "tramos": [
+     {
+      "de": 1000,
+      "a": 5000,
+      "rate_de": 2,
+      "rate_a": 1.9
+     },
+     {
+      "de": 5000,
+      "a": 10000,
+      "rate_de": 1.9,
+      "rate_a": 1.8
+     },
+     {
+      "de": 10000,
+      "a": 20000,
+      "rate_de": 1.8,
+      "rate_a": 1.5
+     }
+    ],
+    "rate_mayor": 1.5,
+    "cargo_extra": true
+   }
+  ],
+  "obra_publica": {
+   "minimo": 400,
+   "hasta": 2000000,
+   "tramo": {
+    "de": 2000000,
+    "a": 10000000,
+    "pct_de": 0.0002,
+    "pct_a": 0.0001
+   },
+   "pct_mayor": 0.0001,
+   "cargo_extra": false
+  }
+ }
+}

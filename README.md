@@ -13,7 +13,7 @@ Esta plantilla es tu punto de partida: haz **Use this template** en GitHub, crea
 | 03 | Generador de propuestas comerciales | `tools/03-propuestas` |
 | 04 | Contenido de autoridad | `tools/04-contenido` |
 | 05 | Factibilidad del predio (COS/CUS) | `tools/05-factibilidad` |
-| 06 | **Tu herramienta** (hueco listo) | `tools/06-…` |
+| 06 | Aranceles D.R.O. (formato FA-1) y bitácora CICEQ / CAEQ | `tools/06-aranceles` |
 
 ```
 index.html   portada: redirige al launcher (demo/)

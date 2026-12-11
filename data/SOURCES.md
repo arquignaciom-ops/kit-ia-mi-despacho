@@ -180,3 +180,15 @@ verified unit price for each partida (painting, carpentry, installations…). So
 These weights are **Tier 3**. They are shown as "P.U. paramétrico" in the table and
 the PDF. They are **not** market unit prices. Replacing them with a licensed price book
 (BIMSA/Neodata/OPUS) is the path to Tier 2 partida prices.
+
+## aranceles_dro_cicq_caeq.json — Aranceles D.R.O. y bitácora CICEQ / CAEQ (Tier 1)
+
+- **Fuente:** hoja de cálculo del despacho `ARANCELES-DRO-CICQ-CAEQ-A-2027.xlsx`
+  (formato FA-1 / V.03-24; pestañas «DRO V.04-2025» y «COSTO BITACORA CICEQ CAEQ 2025»).
+  Cargada el 2026-12-10. Valores copiados **tal cual** desde el archivo (catálogo de 99 tipos de
+  construcción con su factor α, 12 usos, CH mínimo $940, b = 0.3, UMA 2025 $113.14,
+  porcentajes de desglose 60/10/20/10 % y tabuladores de bitácora).
+- **Fórmulas** (en `tools/06-aranceles/arancel.js`, idénticas a la hoja):
+  importe = A_total^(−b) × CH × α × área; horas = máx(importe × 0.4 ÷ (CH × 2.5), 3);
+  paramétrico = área × α × CH × 10; bitácora por tramos con interpolación lineal del $/m².
+- **Refresco:** anual, o cuando el CICEQ / CAEQ publiquen nuevos valores (CH, UMA, bitácora).
