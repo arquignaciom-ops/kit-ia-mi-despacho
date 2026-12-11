@@ -116,6 +116,75 @@ Style: high-end architectural visualization, sharp, natural colors, 16:9.
 Strictly NO text, NO letters, NO logos, NO watermarks, NO signs in the image. No people close to camera.`;
 }
 
+// ---------- Isometric renders (4 cardinal views) ----------
+
+/** Analogous palette, ochre to sand (neighbours on the colour wheel: yellow-orange → orange). */
+export const PALETA_ISO = [
+  { nombre: 'Ocre profundo', hex: '#9C6127' },
+  { nombre: 'Ocre', hex: '#C4873C' },
+  { nombre: 'Ocre dorado', hex: '#D9A75E' },
+  { nombre: 'Arena', hex: '#D9C4A0' },
+  { nombre: 'Arena clara', hex: '#EEE2CB' },
+];
+
+/**
+ * The four views. Same convention as the plan: north = street side.
+ * Each view makes one elevation dominant and shows the next one (clockwise) foreshortened,
+ * so every elevation is the main face exactly once.
+ */
+export const VISTAS_ISO = [
+  { id: 'norte', nombre: 'Norte', main: 'NORTH (street) elevation', side: 'EAST elevation', corner: 'north-east' },
+  { id: 'este', nombre: 'Este', main: 'EAST elevation', side: 'SOUTH elevation', corner: 'south-east' },
+  { id: 'sur', nombre: 'Sur', main: 'SOUTH (rear garden) elevation', side: 'WEST elevation', corner: 'south-west' },
+  { id: 'oeste', nombre: 'Oeste', main: 'WEST elevation', side: 'NORTH (street) elevation', corner: 'north-west' },
+];
+
+/** Short geometry summary of the Claude plan, so the renders match the drawn plan. */
+function resumenPlano(plano) {
+  if (!plano?.terreno || !plano?.niveles?.length) return '';
+  const { frente, fondo } = plano.terreno;
+  const niveles = plano.niveles.map((n, i) => {
+    const esp = (n.espacios || []).slice(0, 14).map((e) => `${e.nombre} ${e.w}×${e.h} m`).join(', ');
+    return `  Level ${i + 1} (${n.nombre}): ${esp}`;
+  }).join('\n');
+  return `\nProject geometry (from the architectural plan, metres): lot ${frente} m wide along the street (north side) × ${fondo} m deep (towards the south). ${plano.niveles.length} level(s).\n${niveles}\nRespect this massing: number of levels, garage on the street side, patios/gardens as open areas.\n`;
+}
+
+/**
+ * Gemini prompt for one isometric view.
+ * @param {string} descripcion     Client's description.
+ * @param {object|null} plano      Claude plan JSON (only when generated live), or null.
+ * @param {object} vista           One item of VISTAS_ISO.
+ * @param {boolean} conReferencia  true when the first view is attached as reference image.
+ */
+export function buildIsoPrompt(descripcion, plano, vista, conReferencia = false) {
+  const paleta = PALETA_ISO.map((c) => `${c.nombre} ${c.hex}`).join(', ');
+  const ref = conReferencia
+    ? `\nREFERENCE: the attached image shows this SAME building from another side. Keep it identical: same massing, number of levels, openings, materials, palette, base and landscaping. Only the camera changes.\n`
+    : '';
+  return `Architectural ISOMETRIC render (true 30° axonometric projection, no perspective distortion, parallel vertical lines) of this house project:
+"${descripcion.trim()}"
+${resumenPlano(plano)}${ref}
+CAMERA — view from the ${vista.id.toUpperCase()} (${vista.nombre}): camera elevated 30°, placed on the ${vista.corner} diagonal so the ${vista.main} faces the viewer as the dominant face and the ${vista.side} is visible foreshortened. Whole lot in frame, centred, with even margins.
+
+COLOUR — analogous scheme of ochres and sands, warm and harmonious, with clear contrast between light and deep tones: ${paleta}.
+- Main volumes and walls in sand tones; frames, pergolas, wood slats, doors and accent volumes in ochre; base, paving and ground in deeper ochre/sand.
+- Glazing in dark warm grey with soft reflections. Vegetation in muted olive green, used sparingly, so the ochre-sand palette dominates.
+- Plain light-sand background, no horizon, no sky.
+
+ELEMENTS an isometric presentation needs:
+- The full lot cut out as an architectural model, standing on a plinth that shows the soil thickness in section.
+- On the north side: sidewalk, kerb and a strip of street.
+- Perimeter wall and garage gate; garage with car(s) as described.
+- Roof: parapets, water tank (tinaco) and solar panels, skylights if they fit — typical of Mexican houses.
+- Native semi-arid landscaping: agaves, mesquite or palo verde trees, low grasses, gravel and stepping stones; patios and gardens where the plan has them.
+- 2 to 4 small human figures for scale, and outdoor furniture on terraces.
+- Sun from the south-east (Querétaro, 20° N), the SAME in every view: soft, consistent shadows cast towards the north-west.
+
+STYLE: clean architectural presentation board, soft global illumination, crisp edges, high detail, matte materials.
+Strictly NO text, NO letters, NO numbers, NO north arrow, NO labels, NO logos, NO watermarks in the image.`;
+}
+
 export const EJEMPLOS_TEXTO = [
   'Casa habitación de 180 m², dos niveles, fachada contemporánea minimalista, concreto aparente y madera, ventanales de piso a techo, clima semidesierto de Querétaro, cochera para 2 autos.',
   'Casa compacta 120 m² en dos niveles, 2 recámaras, 1.5 baños, cochera para un auto, terreno 7×15',

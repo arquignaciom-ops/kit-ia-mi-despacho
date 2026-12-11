@@ -9,7 +9,7 @@ Esta plantilla es tu punto de partida: haz **Use this template** en GitHub, crea
 | # | Herramienta | Carpeta |
 |---|---|---|
 | 01 | Presupuestador paramétrico | `tools/01-presupuestador` |
-| 02 | Visualizador: planta + render de fachada | `tools/02-visualizador` |
+| 02 | Visualizador: planta + 4 isométricos (N, E, S, O) | `tools/02-visualizador` |
 | 03 | Generador de propuestas comerciales | `tools/03-propuestas` |
 | 04 | Contenido de autoridad | `tools/04-contenido` |
 | 05 | Factibilidad del predio (COS/CUS) | `tools/05-factibilidad` |

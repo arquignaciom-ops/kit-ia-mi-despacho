@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visualizador · Arq Ignacio Mondragón R.</title>
-<link rel="icon" href="../../shared/img/logo_igb.png">
+<link rel="icon" href="../../shared/img/app-icon.svg" type="image/svg+xml">
+<link rel="icon" href="../../shared/img/app-icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../shared/img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Kit IA Arq">
+<meta name="theme-color" content="#070707">
+<script type="module" src="../../shared/js/pwa.js"></script>
 <link rel="stylesheet" href="../../shared/css/aec-theme.css">
 <style>
   .brief { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; }
@@ -26,6 +35,18 @@
   #render-out { width: 100%; height: 100%; display: grid; place-items: center; }
   #render-out img { width: 100%; height: 100%; object-fit: cover; display: block; }
   #render-out img, #plan-out svg { animation: reveal .45s cubic-bezier(.2, .7, .2, 1) both; }
+
+  /* 4 isometric views (N, E, S, O) */
+  #render-out.iso { place-items: stretch; align-content: stretch; }
+  .iso-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 100%; height: 100%; background: var(--line); }
+  .iso-cell { position: relative; background: var(--navy); display: grid; place-items: center; min-height: 180px; overflow: hidden; }
+  .iso-cell img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+  .iso-cell .tag { position: absolute; top: 8px; left: 8px; font-family: var(--mono); font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #3b2a14; background: rgba(238, 226, 203, .92); border-radius: 4px; padding: 3px 7px; }
+  .iso-cell .dl { position: absolute; bottom: 8px; right: 8px; padding: 4px 9px; font-size: .74rem; }
+  .iso-cell .wait { font-family: var(--mono); font-size: .76rem; color: var(--text-dim); text-align: center; padding: 10px; }
+  .iso-cell .err { font-size: .78rem; color: var(--warn); text-align: center; padding: 10px; }
+  .swatches { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 4px; }
+  .swatches i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; border: 1px solid rgba(0,0,0,.25); }
 
   .placeholder { text-align: center; color: var(--text-dim); padding: 24px; max-width: 360px; }
   .placeholder .big { font-family: var(--mono); font-size: 1.6rem; color: var(--accent); margin-bottom: 8px; letter-spacing: .04em; }
@@ -72,7 +93,7 @@
         <textarea id="desc" name="desc" rows="2" maxlength="600" required placeholder="Casa habitación de 180 m², dos niveles, fachada contemporánea, cochera para 2 autos…"></textarea>
       </div>
       <div class="actions">
-        <button class="btn btn-primary" id="btn-go" type="submit" style="padding:12px 22px;font-size:1rem">Generar planta + fachada</button>
+        <button class="btn btn-primary" id="btn-go" type="submit" style="padding:12px 22px;font-size:1rem">Generar planta + isométricos</button>
       </div>
     </div>
   </form>
@@ -87,9 +108,9 @@
     </section>
 
     <section class="card pane" aria-labelledby="h-render">
-      <div class="pane-head"><span class="eyebrow">Gemini</span><h2 id="h-render">Render de fachada</h2></div>
+      <div class="pane-head"><span class="eyebrow">Gemini</span><h2 id="h-render">Render isométrico · 4 vistas</h2></div>
       <div class="pane-body" aria-live="polite">
-        <div id="render-out"><div class="placeholder"><div class="big">FACHADA</div>Visualización fotorrealista del mismo proyecto, en contexto de Querétaro.</div></div>
+        <div id="render-out"><div class="placeholder"><div class="big">ISOMÉTRICOS</div>El mismo proyecto visto desde el norte, este, sur y oeste, en ocres y arenas, con terreno, vegetación, figuras a escala y sombras.</div></div>
       </div>
       <div class="pane-foot" id="render-foot"></div>
     </section>
@@ -102,7 +123,7 @@
 import { generateJSON, hasClaudeKey } from '../../shared/js/claude-client.js';
 import { generateImage, hasGeminiKey } from '../../shared/js/gemini-client.js';
 import { appHeader, openSettings, escapeHtml, downloadBlob, slug, toast } from '../../shared/js/ui-components.js';
-import { SCHEMA, SYSTEM, DISCLAIMER, buildPrompt, buildRenderPrompt, EJEMPLOS_TEXTO, PRESETS, m2Objetivo } from './prompt.js';
+import { SCHEMA, SYSTEM, DISCLAIMER, buildPrompt, buildIsoPrompt, VISTAS_ISO, PALETA_ISO, EJEMPLOS_TEXTO, PRESETS, m2Objetivo } from './prompt.js';
 import { presetPicker } from '../../shared/js/presets.js';
 import { dibujarPlano } from './plan-svg.js';
 
@@ -196,12 +217,14 @@ function showPlan(plano, { seconds, source }) {
   if (d.avisos.length) console.warn('[visualizador] avisos de geometría', d.avisos);
 }
 
-function showRender(img, { seconds, source }) {
+/** Backup mode: the pre-generated examples only have a facade render. */
+function showRender(img, { seconds }) {
   const url = `data:${img.mimeType};base64,${img.base64}`;
   lastRender = img;
+  $('#render-out').classList.remove('iso');
   $('#render-out').innerHTML = `<img alt="Render conceptual de la fachada" src="${url}">`;
   $('#render-foot').innerHTML = `
-    <div class="summary">Render conceptual · ${seconds.toFixed(0)} s <span class="srcmark" title="${source === 'api' ? 'Generado en vivo' : 'Ejemplo precargado'}">${source === 'api' ? '●' : '○'}</span></div>
+    <div class="summary">Modo respaldo: render de fachada precargado (los isométricos se generan en vivo con Gemini) · ${seconds.toFixed(0)} s <span class="srcmark" title="Ejemplo precargado">○</span></div>
     <button class="btn btn-sm" type="button" id="dl-img">Descargar imagen</button>`;
   $('#dl-img').onclick = async () => {
     const blob = await (await fetch(url)).blob();
@@ -209,8 +232,72 @@ function showRender(img, { seconds, source }) {
   };
 }
 
+// ---------- isometric views ----------
+const isoImgs = {};
+const ext = (img) => (img.mimeType.includes('png') ? 'png' : 'jpg');
+const toBlob = (img) => fetch(`data:${img.mimeType};base64,${img.base64}`).then((r) => r.blob());
+
+function isoGrid() {
+  for (const k of Object.keys(isoImgs)) delete isoImgs[k];
+  const out = $('#render-out');
+  out.classList.add('iso');
+  out.innerHTML = `<div class="iso-grid">${VISTAS_ISO.map((v) => `
+    <div class="iso-cell" id="iso-${v.id}"><span class="tag">${v.nombre}</span><div class="wait">En espera…</div></div>`).join('')}</div>`;
+}
+
+function isoCell(vista, state, img) {
+  const cell = $(`#iso-${vista.id}`);
+  if (!cell) return;
+  const tag = `<span class="tag">${vista.nombre}</span>`;
+  if (state === 'working') { cell.innerHTML = `${tag}<div class="wait"><span class="scan sm" aria-hidden="true"></span><br>Generando vista ${vista.nombre.toLowerCase()}…</div>`; return; }
+  if (state === 'error') { cell.innerHTML = `${tag}<div class="err">No se pudo generar esta vista.<br>Intenta de nuevo.</div>`; return; }
+  isoImgs[vista.id] = img;
+  cell.innerHTML = `${tag}<img alt="Isométrico desde el ${vista.nombre.toLowerCase()}" src="data:${img.mimeType};base64,${img.base64}">
+    <button class="btn btn-sm dl" type="button" title="Descargar esta vista">↓</button>`;
+  cell.querySelector('img').onclick = async () => window.open(URL.createObjectURL(await toBlob(img)), '_blank');
+  cell.querySelector('.dl').onclick = async () => downloadBlob(await toBlob(img), `isometrico-${vista.id}.${ext(img)}`);
+}
+
+function isoFoot(seconds) {
+  const n = Object.keys(isoImgs).length;
+  const sw = PALETA_ISO.map((c) => `<i style="background:${c.hex}" title="${c.nombre} ${c.hex}"></i>`).join('');
+  $('#render-foot').innerHTML = `
+    <div class="summary">${n} de 4 vistas isométricas · ocres y arenas <span class="swatches">${sw}</span> · ${seconds.toFixed(0)} s <span class="srcmark" title="Generado en vivo">●</span></div>
+    ${n ? '<button class="btn btn-sm" type="button" id="dl-iso">Descargar las vistas</button>' : ''}`;
+  const btn = $('#dl-iso');
+  if (btn) btn.onclick = async () => {
+    for (const v of VISTAS_ISO) {
+      const img = isoImgs[v.id];
+      if (!img) continue;
+      downloadBlob(await toBlob(img), `isometrico-${v.id}.${ext(img)}`);
+      await sleep(350); // browsers drop rapid consecutive downloads
+    }
+  };
+}
+
+/** North first; its image is the reference that keeps the other three views consistent. */
+async function generarIsometricos(text, plano) {
+  const [primera, ...resto] = VISTAS_ISO;
+  isoGrid();
+  isoCell(primera, 'working');
+  const ref = await generateImage({ prompt: buildIsoPrompt(text, plano, primera), aspectRatio: '4:3' });
+  isoCell(primera, 'ok', ref);
+  resto.forEach((v) => isoCell(v, 'working'));
+  const results = await Promise.allSettled(resto.map(async (v) => {
+    try {
+      const img = await generateImage({ prompt: buildIsoPrompt(text, plano, v, true), images: [ref], aspectRatio: '4:3' });
+      isoCell(v, 'ok', img);
+    } catch (err) {
+      console.error(`[visualizador] isométrico ${v.id}`, err);
+      isoCell(v, 'error');
+      throw err;
+    }
+  }));
+  return results.filter((r) => r.status === 'fulfilled').length + 1;
+}
+
 const PLAN_STEPS = [[0, 'Leyendo el programa arquitectónico…'], [4, 'Distribuyendo espacios en el terreno…'], [12, 'Resolviendo circulaciones y accesos…'], [22, 'Acotando y rotulando la planta…']];
-const RENDER_STEPS = [[0, 'Componiendo la fachada…'], [6, 'Materiales y luz de Querétaro…'], [14, 'Afinando el render…']];
+const RENDER_STEPS = [[0, 'Esperando la planta…'], [10, 'Preparando volumetría…'], [20, 'Paleta ocre y arena…']];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- main ----------
@@ -240,21 +327,28 @@ $('#form').addEventListener('submit', async (ev) => {
         const { data } = await generateJSON({ system: SYSTEM, prompt: buildPrompt(text), schema: SCHEMA, effort: 'low', maxTokens: 32000, geminiModels: ['gemini-3.5-flash', 'gemini-3.1-pro-preview'] });
         if (!data?.niveles?.some((n) => n.espacios?.length)) throw new Error('plano vacío');
         wp.stop(); showPlan(data, { seconds: wp.elapsed(), source: 'api' });
-        return;
+        return data;
       } catch (err) { console.error('[visualizador] plano → respaldo', err); }
     }
     const ej = await closest(text);
     await sleep(Math.max(0, 7000 + Math.random() * 5000 - wp.elapsed() * 1000));
     wp.stop(); showPlan(ej.plano, { seconds: wp.elapsed(), source: 'respaldo' });
+    return null; // a backup plan belongs to another example: don't feed it to the renders
   })();
 
   const renderTask = (async () => {
     if (!useBackup && hasGeminiKey()) {
+      // The isometrics follow the live plan's geometry (lot, levels, spaces) when there is one.
+      const plano = await planTask.catch(() => null);
+      wr.stop();
       try {
-        const img = await generateImage({ prompt: buildRenderPrompt(text), aspectRatio: '16:9' });
-        wr.stop(); showRender(img, { seconds: wr.elapsed(), source: 'api' });
+        await generarIsometricos(text, plano);
+        isoFoot(wr.elapsed()); // elapsed() keeps counting after stop(): total time incl. the plan
         return;
-      } catch (err) { console.error('[visualizador] render → respaldo', err); }
+      } catch (err) {
+        console.error('[visualizador] isométricos → respaldo', err);
+        toast('No se pudieron generar los isométricos. Se muestra el render precargado.');
+      }
     }
     const ej = await closest(text);
     await sleep(Math.max(0, 5000 + Math.random() * 4000 - wr.elapsed() * 1000));

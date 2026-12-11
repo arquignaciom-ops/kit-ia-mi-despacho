@@ -5,7 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070707">
 <title>Arq Ignacio Mondragón R. · Kit IA</title>
-<link rel="icon" href="../shared/img/logo_igb.png">
+<link rel="icon" href="../shared/img/app-icon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/img/app-icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../shared/img/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Kit IA Arq">
+<script type="module" src="../shared/js/pwa.js"></script>
 <link rel="stylesheet" href="../shared/css/aec-theme.css">
 <style>
   .wrap { max-width: var(--maxw); margin: 0 auto; padding: max(36px, env(safe-area-inset-top)) var(--gutter) 48px; }
@@ -45,6 +53,7 @@
 <div class="wrap">
   <div class="top">
     <span class="kicker">ARQ IGNACIO MONDRAGÓN R.</span>
+    <span id="install"></span>
     <div class="ev">Curso IGB-AEC-101 · IA y automatización para arquitectos e ingenieros<br>Kit de IA de Arq Ignacio Mondragón R.</div>
   </div>
 
@@ -65,13 +74,16 @@
 
 <script type="module">
   import { TOOL_ICONS } from '../shared/js/icons.js';
+  import { installButton } from '../shared/js/pwa.js';
+
+  installButton(document.getElementById('install'));
 
   const TOOLS = [
     { n: 1, title: 'Presupuestador', url: '../tools/01-presupuestador/',
       desc: 'Tipo de obra, m², acabados y zona → 30+ partidas con P.U., IVA y costo por m², en PDF.',
       hook: 'De la idea a un presupuesto de referencia en minutos.' },
     { n: 2, title: 'Visualizador', url: '../tools/02-visualizador/',
-      desc: 'Describe la casa como te la pidió el cliente → planta acotada + render de fachada.',
+      desc: 'Describe la casa como te la pidió el cliente → planta acotada + 4 isométricos (N, E, S, O) en ocres y arenas.',
       hook: 'El cliente ve su casa en la primera reunión.' },
     { n: 3, title: 'Propuestas', url: '../tools/03-propuestas/',
       desc: 'Cliente, alcance y monto → propuesta comercial completa en PDF.',
