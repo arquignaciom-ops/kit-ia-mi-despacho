@@ -45,6 +45,9 @@ const CALLE = 6;                    // street + sidewalk depth in front of the l
 
 const LADO = { norte: 'N', sur: 'S', este: 'E', oeste: 'O' };
 
+/** Render state for the view being drawn: realistic finish on/off + unique id suffix for <defs>. */
+const RS = { on: false, id: '' };
+
 function shade(hex, f) {
   const n = parseInt(hex.slice(1), 16);
   const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => (f >= 1 ? c + (255 - c) * (f - 1) : c * f));
@@ -300,6 +303,8 @@ function drawBox(v, P, b, color, { openings = [], roof = true, panel = false, ed
     const fill = shade(color, LUZ[side]);
     const face = [P(a[0], a[1], b.z0), P(c[0], c[1], b.z0), P(c[0], c[1], b.z1), P(a[0], a[1], b.z1)];
     s += poly(face, fill, outline(fill));
+    // Realistic mode: light falloff + contact shadow at the foot of every wall.
+    if (RS.on && b.z1 - b.z0 > 0.5) s += poly(face, `url(#ao-${RS.id})`);
     for (const o of openings.filter((op) => op.side === side)) s += abertura(P, b, side, o);
   }
   if (edges) {
@@ -343,7 +348,7 @@ function abertura(P, b, side, o) {
   if (o.kind === 'acceso') {
     return poly(quad, OCRE_P, ` stroke="${LINE}" stroke-width=".8"`);
   }
-  let s = poly(quad, GLASS, ` stroke="${OCRE_P}" stroke-width="1.1"`);
+  let s = poly(quad, RS.on ? `url(#vid-${RS.id})` : GLASS, ` stroke="${OCRE_P}" stroke-width="1.1"`);
   // mullion + reflection
   const m = (a1 + a2) / 2;
   s += `<line x1="${at(m, z0)[0].toFixed(1)}" y1="${at(m, z0)[1].toFixed(1)}" x2="${at(m, z1)[0].toFixed(1)}" y2="${at(m, z1)[1].toFixed(1)}" stroke="${OCRE_P}" stroke-width=".7"/>`;
@@ -363,6 +368,12 @@ function tinaco(v, P, b) {
 function arbol(P, x, y, r) {
   const [gx, gy] = P(x, y, 0), [tx, ty] = P(x, y, 2.2), [cx, cy] = P(x, y, 3.3);
   const R = r * K;
+  if (RS.on) {
+    // Same tree, same place and size: canopy as a cluster of lit volumes.
+    const lobes = [[0, 0, 1], [-0.45, 0.15, 0.62], [0.45, 0.1, 0.6], [0.05, -0.42, 0.62], [-0.25, -0.3, 0.5], [0.3, -0.28, 0.48]];
+    return `<path d="M${gx.toFixed(1)},${gy.toFixed(1)} L${tx.toFixed(1)},${ty.toFixed(1)} M${tx.toFixed(1)},${(ty + 6).toFixed(1)} l-7,-9 M${tx.toFixed(1)},${(ty + 4).toFixed(1)} l6,-10" stroke="#5E3B1A" stroke-width="3" stroke-linecap="round" fill="none"/>`
+      + lobes.map(([dx, dy, k]) => `<circle cx="${(cx + dx * R).toFixed(1)}" cy="${(cy + dy * R).toFixed(1)}" r="${(R * k * 0.72).toFixed(1)}" fill="url(#copa-${RS.id})"/>`).join('');
+  }
   return `<line x1="${gx.toFixed(1)}" y1="${gy.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${OCRE_P}" stroke-width="3" stroke-linecap="round"/>`
     + `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${R.toFixed(1)}" fill="${OLIVE}" fill-opacity=".93" stroke="${LINE}" stroke-width=".5" stroke-opacity=".5"/>`
     + `<circle cx="${(cx + R * 0.25).toFixed(1)}" cy="${(cy - R * 0.3).toFixed(1)}" r="${(R * 0.55).toFixed(1)}" fill="${OLIVE_L}" fill-opacity=".7"/>`;
@@ -412,7 +423,34 @@ function sombras(P, scene) {
       s += `<ellipse cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" rx="${rx.toFixed(1)}" ry="${(rx * 0.55).toFixed(1)}"/>`;
     }
   }
-  return `<g fill="#4A2F16" opacity=".17">${s}</g>`;
+  return RS.on
+    ? `<g fill="#3A2410" opacity=".3" filter="url(#suave-${RS.id})">${s}</g>`
+    : `<g fill="#4A2F16" opacity=".17">${s}</g>`;
+}
+
+/** <defs> for the realistic finish: grain, soft shadows, glass, canopy and contact shadow. */
+function defsRealistas(id) {
+  return `<defs>
+  <linearGradient id="cielo-${id}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#BFD3DE"/><stop offset=".55" stop-color="#E3E2D8"/><stop offset="1" stop-color="#F1E6D3"/>
+  </linearGradient>
+  <linearGradient id="ao-${id}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFF8EC" stop-opacity=".10"/><stop offset=".7" stop-color="#3A2410" stop-opacity="0"/><stop offset="1" stop-color="#3A2410" stop-opacity=".28"/>
+  </linearGradient>
+  <linearGradient id="vid-${id}" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#9DB4BF"/><stop offset=".45" stop-color="#5A6A70"/><stop offset=".5" stop-color="#C9D6DA"/><stop offset=".56" stop-color="#4E5A5E"/><stop offset="1" stop-color="#2F2A26"/>
+  </linearGradient>
+  <radialGradient id="copa-${id}" cx=".38" cy=".32" r=".75">
+    <stop offset="0" stop-color="#B7B27A"/><stop offset=".55" stop-color="#7F7B45"/><stop offset="1" stop-color="#4F4C29"/>
+  </radialGradient>
+  <filter id="suave-${id}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3.2"/></filter>
+  <filter id="grano-${id}" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 .23  0 0 0 0 .14  0 0 0 0 .06  0 0 0 .55 -.18" result="g"/>
+    <feComposite in="g" in2="SourceGraphic" operator="in" result="gi"/>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gi"/></feMerge>
+  </filter>
+</defs>`;
 }
 
 // ---------------------------------------------------------------- painter's sort
@@ -470,7 +508,8 @@ function ordenar(items, v, P) {
 
 // ---------------------------------------------------------------- public API
 
-function vista(scene, v) {
+function vista(scene, v, realista = false) {
+  RS.on = realista; RS.id = `${v.id}${realista ? '-r' : ''}`;
   // Axonometric camera: azimuth 45° between u and v, elevation phi.
   const sp = Math.sin((v.phi * Math.PI) / 180), cp = Math.cos((v.phi * Math.PI) / 180);
   v.S = sp; // ground-ellipse squash, used by round elements
@@ -500,6 +539,7 @@ function vista(scene, v) {
   }
   body += sombras(P, scene);
   for (const it of ordenar(scene.items, v, P)) body += it.draw(v, P);
+  if (realista) body = `<g filter="url(#grano-${RS.id})">${body}</g>`;
 
   // North arrow (the label stays outside the drawing area).
   const o = P(0, 0, 0), n = P(0, -1, 0);
@@ -509,10 +549,11 @@ function vista(scene, v) {
     <circle r="17" fill="none" stroke="${OCRE_P}" stroke-width="1"/>
     <path d="M${(ux * 14).toFixed(1)},${(uy * 14).toFixed(1)} L${(-uy * 5 - ux * 6).toFixed(1)},${(ux * 5 - uy * 6).toFixed(1)} L${(uy * 5 - ux * 6).toFixed(1)},${(-ux * 5 - uy * 6).toFixed(1)}Z" fill="${OCRE_P}"/>
     <text x="${(ux * 26).toFixed(1)}" y="${(uy * 26 + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${OCRE_P}" font-family="'Space Mono',Menlo,monospace">N</text></g>`;
-  const label = `<text x="${(minX + 18).toFixed(1)}" y="${(minY + 26).toFixed(1)}" font-size="13" font-weight="700" letter-spacing="1.6" fill="${OCRE_P}" font-family="'Space Mono',Menlo,monospace">${v.id === 'aerea' ? 'VISTA AÉREA' : `ISOMÉTRICO ${v.nombre.toUpperCase()}`}</text>`;
+  const titulo = realista ? (v.id === 'aerea' ? 'RENDER · VISTA AÉREA' : `RENDER · ${v.nombre.toUpperCase()}`) : (v.id === 'aerea' ? 'VISTA AÉREA' : `ISOMÉTRICO ${v.nombre.toUpperCase()}`);
+  const label = `<text x="${(minX + 18).toFixed(1)}" y="${(minY + 26).toFixed(1)}" font-size="13" font-weight="700" letter-spacing="1.6" fill="${OCRE_P}" font-family="'Space Mono',Menlo,monospace">${titulo}</text>`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX.toFixed(1)} ${minY.toFixed(1)} ${W.toFixed(1)} ${Hh.toFixed(1)}" role="img" aria-label="${v.id === 'aerea' ? 'Vista aérea' : `Isométrico ${v.nombre}`}">
-<rect x="${minX.toFixed(1)}" y="${minY.toFixed(1)}" width="${W.toFixed(1)}" height="${Hh.toFixed(1)}" fill="${BG}"/>
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX.toFixed(1)} ${minY.toFixed(1)} ${W.toFixed(1)} ${Hh.toFixed(1)}" role="img" aria-label="${realista ? 'Render ' : ''}${v.id === 'aerea' ? 'vista aérea' : `isométrico ${v.nombre}`}">
+${realista ? defsRealistas(RS.id) : ''}<rect x="${minX.toFixed(1)}" y="${minY.toFixed(1)}" width="${W.toFixed(1)}" height="${Hh.toFixed(1)}" fill="${realista ? `url(#cielo-${RS.id})` : BG}"/>
 ${label}${flecha}
 ${body}
 </svg>`;
@@ -527,5 +568,23 @@ export function dibujarIsometricos(plano) {
   const { plano: p } = validarPlano(plano);
   p.volumetria = plano.volumetria;
   const scene = construirEscena(p);
-  return VISTAS.map((v) => ({ id: v.id, nombre: v.id === 'aerea' ? 'Aérea' : v.nombre, svg: vista(scene, v) }));
+  const nombre = (v) => (v.id === 'aerea' ? 'Aérea' : v.nombre);
+  const out = VISTAS.map((v) => ({ id: v.id, nombre: nombre(v), svg: vista(scene, v) }));
+  RS.on = false;
+  return out;
+}
+
+/**
+ * Realistic renders of the SAME scene: identical volumes, openings, heights, trees, cars and
+ * people; only the finish changes (sky, material grain, glass reflections, soft shadows,
+ * contact shadows, lit canopies).
+ * @returns {{id:string, nombre:string, svg:string}[]}
+ */
+export function dibujarRealistas(plano) {
+  const { plano: p } = validarPlano(plano);
+  p.volumetria = plano.volumetria;
+  const scene = construirEscena(p);
+  const out = VISTAS.map((v) => ({ id: v.id, nombre: v.id === 'aerea' ? 'Aérea' : v.nombre, svg: vista(scene, v, true) }));
+  RS.on = false;
+  return out;
 }

@@ -8,7 +8,7 @@
 //
 // When you change the list below, bump VERSION so browsers drop the old copy.
 
-const VERSION = 'kit-ia-v2';
+const VERSION = 'kit-ia-v3';
 const FONTS = 'kit-ia-fonts';
 
 const PRECACHE = [
